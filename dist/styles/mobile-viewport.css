@@ -1,0 +1,18 @@
+#app {
+  top: var(--play-top, 0px);
+  left: var(--play-left, 0px);
+  right: auto;
+  bottom: auto;
+  width: var(--play-width, 100%);
+  height: var(--play-height, 100dvh);
+  min-height: 0;
+  touch-action: manipulation;
+}
+
+#app :is(button, a, [role="button"], input, select, textarea) {
+  touch-action: manipulation;
+}
+
+#fullscreen-row[hidden] {
+  display: none;
+}
