@@ -79,6 +79,7 @@ export function recordQuestKill(world,player,mob){
  // Original Loot.rollKill identifies these species; masked rates are an explicit
  // independent-server policy: one quest material per verified eligible kill.
  if(type==='yeu_quai_ha_pham'){n.Inventory.add(q.biTichNeedsHa()?q.MANH_HA:'yeu_cot',1);}
+ if(['thach_yeu','thach_giap_yeu'].includes(type))n.Inventory.add('huyen_thiet_khoang',1);
  if(type==='doc_dang_yeu')n.Inventory.add(q.DOC_DANG_ITEM,1);
  if(type==='thach_giap_yeu'&&player.character.mapId==='hang_dong_co'&&q.needHangDongKey())n.Inventory.add(q.HANG_DONG_KEY,1);
  if(type==='bach_ho_tuyet')n.Inventory.add('nanh_ho',1);

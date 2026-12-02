@@ -1,3 +1,8 @@
+import {handleCrafting,tickCrafting} from './crafting.mjs';
+import {handleAuction,tickAuctions} from './auctions.mjs';
+import {handleSocial,bootstrapSocial,disconnectSocial,tickSocial} from './social.mjs';
+import {handleCompanion,tickCompanions,companionExtraSnapshot,grantCompanionLoot} from './companions.mjs';
+import {handleFormation,bootstrapFormations,tickFormations} from './formations.mjs';
 import {handleTalisman,tickTalismans,talismanSpeedMultiplier,talismanStatusFields} from './talismans.mjs';
 import mapSpawns from './map-spawns.json' with { type: 'json' };
 import { readFile } from 'node:fs/promises';
@@ -41,6 +46,7 @@ export class GameWorld {
     this.operationQueue = Promise.resolve();
     this.tickPending = false;
     this.statusCache = new WeakMap();
+    this.pendingMapBootstraps=new Map();
     this.modifyIncomingDamage=(player,amount,now)=>modifyIncomingSkillDamage(this,player,amount,now);
     this.progressQuests = player => progressQuests(this,player);
     this.recordEconomyAction = (player,cmd,result) => recordEconomyAction(this,player,cmd,result);
@@ -122,7 +128,7 @@ export class GameWorld {
       state: 'idle', dirty: false, queue: Promise.resolve(), disconnected: false };
     this.players.set(socket, player);
     this.send(socket, { op: 'welcome', selfId: account.id, serverTime: Date.now(), hasChar: Boolean(character),
-      appearance: character?.appearance, snap: 1, ep: 0, features: {} });
+      appearance: character?.appearance, snap: 1, ep: 0, features: {formation:1} });
     this.send(socket, { op: 'so', v: 'independent-gameplay-v2', d: {}, c: {}, b: {} });
     if (character) {
       this.sendState(socket, player);
@@ -145,6 +151,9 @@ export class GameWorld {
       dir: character.dir || 0, p: roster, e: [...map.mobs.values()].filter(m=>(m.requireStage||0)<=character.save.stage), l: [...map.loot.values()], ep: player.epoch,
       khu: 1, soKhu: 1 });
     this.broadcast(character.mapId, { op: 'join', ...this.identity(player) }, socket,player.account.id);
+    const pets=[...this.players.values()].filter(p=>p.character?.mapId===character.mapId&&(!['personal','match'].includes(this.data.maps[character.mapId]?.scope)||p.account.id===player.account.id)).flatMap(p=>companionExtraSnapshot(this,p).l);
+    this.send(socket,{op:'linhsung',act:'ds',l:pets});
+    this.pendingMapBootstraps.set(socket,player);
   }
 
   spawn(mapId, tile = null) {
@@ -269,6 +278,7 @@ export class GameWorld {
     character.save.exp += target.exp;
     character.save.kills += 1;
     recordQuestKill(this,player,target);
+    grantCompanionLoot(this,player,target);
     player.dirty=true;
     await recordEventParticipation(this,socket,player,{kind:"boss-kill",id:target.id});
     this.broadcast(character.mapId, { op: 'kill', id: target.id, by: player.account.id, exp: target.exp },null,player.account.id);
@@ -284,6 +294,8 @@ export class GameWorld {
   }
 
   async command(socket, player, packet) {
+    if (await handleCrafting(this,socket,player,packet)) return;
+    if (await handleAuction(this,socket,player,packet)) return;
     if (await handleQuest(this,socket,player,packet)) return;
     if (await handleEconomy(this,socket,player,packet)) return;
     if (await handleSkillCommand(this,socket,player,packet)) return;
@@ -326,6 +338,9 @@ export class GameWorld {
     if (packet.op === 'create_char') { await this.createCharacter(socket, player, packet.appearance); return; }
     if (packet.op === 'ping') { this.send(socket, { op: 'pong', t: packet.t }); return; }
     if (!player.character) throw new ApiError(409, 'Cần tạo nhân vật.', 'no_char');
+    if (await handleSocial(this,socket,player,packet)) return;
+    if (await handleCompanion(this,socket,player,packet)) return;
+    if (await handleFormation(this,socket,player,packet)) return;
     if (packet.op === 'move') this.move(socket, player, packet);
     else if (packet.op === 'enter') await this.enter(socket, player, packet.mapId);
     else if (packet.op === 'attack') await this.attack(socket, player, packet);
@@ -349,9 +364,12 @@ export class GameWorld {
     this.ticking = true;
     try {
       const now = Date.now();
+      const bootstraps=[...this.pendingMapBootstraps];this.pendingMapBootstraps.clear();
+      for(const[socket,player]of bootstraps)if(socket.readyState===1&&player.character){await bootstrapFormations(this,socket,player);await bootstrapSocial(this,socket,player);}
+      await tickAuctions(this,now);await tickSocial(this,now);
       const dt = Math.min(1,Math.max(0,(now-(this.resourceTick||now))/1000));
       this.resourceTick=now;
-      for (const player of this.players.values()) { tickEconomy(this,player,dt,now); if(player.character) tickQuest(this,player,now); await tickSkills(this,player,now); await tickTalismans(this,player,now); }
+      for (const player of this.players.values()) { tickEconomy(this,player,dt,now); if(player.character) tickQuest(this,player,now); await tickSkills(this,player,now); await tickTalismans(this,player,now); tickCrafting(this,player,now); await tickCompanions(this,player,now); await tickFormations(this,player,now); }
       await tickEvent(this,now);
       tickCombat(this, now);
       for (const map of this.maps.values()) for (const mob of map.mobs.values()) {
@@ -372,6 +390,8 @@ export class GameWorld {
     const player = this.players.get(socket);
     if (!player) return;
     player.disconnected = true;
+    await disconnectSocial(this,socket,player);
+    this.pendingMapBootstraps.delete(socket);
     this.players.delete(socket);
     if (player.character) this.broadcast(player.character.mapId, { op: 'leave', id: player.account.id },null,player.account.id);
     await this.save(player);

@@ -446,7 +446,7 @@ export async function recordEventParticipation(world, socket, player, detail) {
     const map = world.mapState(player.character.mapId, player);
     const mob = map?.mobs.get(detail.id);
     const definition = mob && world.data.enemies[mob.t];
-    if (!mob?.d || !(definition?.boss || /^boss_/.test(mob.t))) return false;
+    if (!mob?.d || !(definition?.boss || definition?.isBoss || /^boss_/.test(mob.t))) return false;
     const key = `${player.character.mapId}:${mob.id}:${mob.respawnAt}`;
     const credited = await change(world, player, character => {
       const boss = state(character).boss;
