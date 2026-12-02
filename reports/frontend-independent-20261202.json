@@ -1,0 +1,13 @@
+{
+  "snapshot_bundle": "src/game.9e1736b41564.js",
+  "snapshot_sha256": "1a1cfbd25ac7ce2720ff0f9d4307be5bc9477a96aa3176c2729676f584d5e158",
+  "independent_bundle": "src/game.independent.814b2e7bde36.js",
+  "independent_sha256": "814b2e7bde3610d55b1301c3c0f629706ee7ad623037ce51d41f12247bb9af86",
+  "html_sha256": "629fcb9959a0fee50c077bb1d83a4803a51448670096f04b5dfa56bff9d2d88e",
+  "local_html_resources": 38,
+  "missing_html_resources": [],
+  "backend": "same-origin Node server, original SDK initialization removed",
+  "session_key": "tutien-independent-session-v1",
+  "guest_key": "pntt.independent.guest.v1",
+  "mobile_viewport_preserved": true
+}

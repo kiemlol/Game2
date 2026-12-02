@@ -1,0 +1,44 @@
+
+#khao-nghiem {
+  position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 12%); z-index: 1200;
+  transform: translateX(-50%);
+  width: min(292px, calc(100vw - 24px));
+  padding: 10px 12px 9px;
+  background: linear-gradient(#f3e3bf, #e6cf9f);
+  border: 3px solid #8a5a32; border-radius: 10px;
+  box-shadow: inset 0 0 0 2px #f8ecd0, 0 8px 24px rgba(0, 0, 0, 0.5);
+  font-family: var(--font-ui); color: #3b2614;
+  touch-action: manipulation;
+}
+#khao-nghiem.hidden { display: none; }
+#khao-nghiem .kn-ten {
+  display: flex; align-items: center; justify-content: space-between;
+  margin: 0 2px 8px; font-size: 15px; font-weight: 600; color: #8f2a16;
+}
+#khao-nghiem .kn-dem { font-size: 13px; font-weight: 600; color: #5a3d22; font-variant-numeric: tabular-nums; }
+#khao-nghiem .kn-dem.gap { color: #c0281a; }
+#khao-nghiem .kn-hang { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+#khao-nghiem .kn-anh {
+  flex: none; width: 180px; height: 60px; display: block;
+  border: 2px solid #8a5a32; border-radius: 5px; background: #fff;
+  user-select: none; -webkit-user-select: none;
+}
+#khao-nghiem .kn-o {
+  flex: 1 1 auto; min-width: 0; height: 36px; padding: 0 10px; box-sizing: border-box;
+  border: 2px solid #8a5a32; border-radius: 6px; background: #fffaf0; color: #3b2614;
+  font-family: var(--font-ui); font-size: 17px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase;
+}
+#khao-nghiem .kn-o::placeholder { font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; color: #a08a6a; }
+#khao-nghiem .kn-o:focus { outline: 2px solid #d9922e; outline-offset: 0; }
+#khao-nghiem button {
+  height: 36px; padding: 0 10px; cursor: pointer;
+  border: 2px solid #5a3a1c; border-radius: 6px;
+  font-family: var(--font-ui); font-size: 13px; font-weight: 600;
+}
+#khao-nghiem .kn-doi { flex: 1 1 auto; height: 60px; background: linear-gradient(#f0c46a, #c98a34); color: #3b2210; }
+#khao-nghiem .kn-ok { flex: none; background: linear-gradient(#ff9a4a, #d4501c); color: #fff6e6; }
+#khao-nghiem button:disabled { opacity: 0.45; cursor: default; }
+#khao-nghiem .kn-loi { margin: 0; min-height: 16px; font-size: 12px; line-height: 16px; text-align: center; color: #5a3d22; }
+@media (max-height: 460px) {
+  #khao-nghiem { top: calc(env(safe-area-inset-top, 0px) + 6px); }
+}

@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<script src="src/website/chuyen-trang-chu.31b205e06c13.js"></script>
+<script src="src/website/tu-tai-lai.eb86273a77c9.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#171310">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Tu Tiên Pixel Online là game tu tiên online phong cách 2D pixel, MMORPG Việt. Tu luyện, săn yêu thú, khám phá bí cảnh và chơi ngay trên web.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/website/logo-256.png?v=dda8ed80792e">
+<link rel="canonical" href="https://tutienpixel.online/">
+<link rel="icon" href="landing-assets/tu-tien-2d-icon.webp?v=b7496b25a1e5">
+<title>Tu Tiên Pixel Online | Game tu tiên pixel Việt</title>
+<meta property="og:type" content="website">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:site_name" content="Tu Tiên Pixel Online">
+<meta property="og:title" content="Tu Tiên Pixel Online | Game tu tiên pixel Việt">
+<meta property="og:description" content="Game MMORPG 2D pixel Việt: tu luyện, săn yêu thú, khám phá bí cảnh và chơi ngay trên web.">
+<meta property="og:url" content="https://tutienpixel.online/">
+<meta property="og:image" content="https://tutienpixel.online/landing-assets/og/tu-tien-2d-share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tu Tiên Pixel – Từ Phàm Nhân đến Đại Năng">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Tu Tiên Pixel Online | Game tu tiên pixel Việt">
+<meta name="twitter:description" content="Game MMORPG 2D pixel Việt: tu luyện, săn yêu thú, khám phá bí cảnh và chơi ngay trên web.">
+<meta name="twitter:image" content="https://tutienpixel.online/landing-assets/og/tu-tien-2d-share.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Tu Tiên Pixel Online",
+  "alternateName": ["Tu Tiên Pixel", "Tu Tiên 2D"],
+  "url": "https://tutienpixel.online/",
+  "image": "https://tutienpixel.online/landing-assets/og/tu-tien-2d-share.jpg",
+  "description": "Game MMORPG 2D pixel Việt lấy cảm hứng từ tu tiên. Người chơi tu luyện, săn yêu thú, khám phá bí cảnh và chiến đấu cùng đạo hữu.",
+  "genre": ["MMORPG", "Pixel art", "Tu tiên"],
+  "gamePlatform": ["Web browser", "Windows", "Android"],
+  "inLanguage": "vi",
+  "author": { "@type": "Organization", "name": "Shopt1" },
+  "publisher": { "@type": "Organization", "name": "Shopt1" }
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Noto+Serif:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="styles/main.cee65184e29c.css">
+<link rel="stylesheet" href="styles/account.c393b9a1dd52.css">
+<link rel="stylesheet" href="styles/auth.f500dd543c10.css">
+<link rel="stylesheet" href="styles/prologue.64fe7e0af813.css">
+<link rel="stylesheet" href="styles/tam_lo.4ad008c63daa.css">
+<link rel="stylesheet" href="styles/tam_lo_cho.5c569ef7b3b3.css">
+<link rel="stylesheet" href="styles/linh_thu.ec5793b40905.css">
+<link rel="stylesheet" href="styles/van_can.dbbeb9ab8116.css">
+<link rel="stylesheet" href="styles/vet_nut.68fde0a718ca.css">
+<link rel="stylesheet" href="styles/tam_ma.3e0627623d66.css">
+<link rel="stylesheet" href="styles/chien_sanh.1034edbd7dc6.css">
+<link rel="stylesheet" href="styles/thien_lao.2323495c0473.css">
+<link rel="stylesheet" href="styles/than_binh.e413d42ae1f9.css">
+<link rel="stylesheet" href="styles/linh_sung.e45b0847ecbe.css">
+<link rel="stylesheet" href="styles/khao_nghiem.1bf2bd5e7f4a.css">
+<link rel="stylesheet" href="styles/hud_skin.7efb6c6e2f7a.css">
+<link rel="stylesheet" href="styles/hud_pixel.cdcc9c099d17.css">
+<link rel="stylesheet" href="styles/tieu_do_dep.b37c43ee8d3d.css">
+<link rel="stylesheet" href="styles/quay_dao.37e2d8c2c507.css">
+<link rel="stylesheet" href="styles/cot_truyen.8f0ee943329b.css">
+<link rel="stylesheet" href="styles/creator.d24c57423af3.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="game-canvas"></canvas>
+  <div id="loading">
+    <div class="load-box">
+      <h1>Tu Tiên Pixel</h1>
+      <p id="load-phase">Đang khai mở Tiên Đồ…</p>
+      <div id="load-bar" role="progressbar" aria-labelledby="load-phase">
+        <div id="load-bar-fill"></div>
+      </div>
+      <div class="load-meta">
+        <span id="load-pct">0%</span>
+        <span id="load-detail"></span>
+      </div>
+      <p id="load-tip"></p>
+    </div>
+  </div>
+  <div id="auth-gate" class="hidden">
+    <div id="auth-scenery" aria-hidden="true">
+      <div class="auth-canh"></div>
+      <div class="auth-canh"></div>
+      <div class="auth-suong"></div>
+      <div class="auth-linh-khi"></div>
+    </div>
+    <p id="auth-canh-ten" class="auth-canh-ten" aria-hidden="true"></p>
+    <div class="auth-khung">
+    <div class="auth-box">
+      <span class="auth-goc auth-goc-tl" aria-hidden="true"></span><span class="auth-goc auth-goc-tr" aria-hidden="true"></span><span class="auth-goc auth-goc-bl" aria-hidden="true"></span><span class="auth-goc auth-goc-br" aria-hidden="true"></span>
+      <div class="auth-an" aria-hidden="true">
+        <svg viewBox="-60 -60 120 120" focusable="false">
+          <defs>
+            <radialGradient id="auth-an-loi" r="0.62">
+              <stop offset="0" stop-color="#3d8a6c"/>
+              <stop offset="0.55" stop-color="#15402f"/>
+              <stop offset="1" stop-color="#07130d"/>
+            </radialGradient>
+            <linearGradient id="auth-an-vang" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fff2c4"/>
+              <stop offset="0.5" stop-color="#e4c172"/>
+              <stop offset="1" stop-color="#9a6f2c"/>
+            </linearGradient>
+          </defs>
+          <circle r="57" fill="#0c0a07" stroke="url(#auth-an-vang)" stroke-width="1.8"/>
+          <circle r="52" fill="none" stroke="#e4c172" stroke-opacity=".3" stroke-width=".8"/>
+          <g class="auth-an-quay" fill="#e4c172">
+            <g transform="rotate(0) translate(0 -44)"><rect x="-7" y="-4.5" width="14" height="1.8" rx=".5"/><rect x="-7" y="-0.9" width="14" height="1.8" rx=".5"/><rect x="-7" y="2.7" width="14" height="1.8" rx=".5"/></g>
+            <circle transform="rotate(22.5)" cy="-44" r="1.3"/>
+            <g transform="rotate(45) translate(0 -44)"><rect x="-7" y="-4.5" width="5.6" height="1.8" rx=".5"/><rect x="1.4" y="-4.5" width="5.6" height="1.8" rx=".5"/><rect x="-7" y="-0.9" width="14" height="1.8" rx=".5"/><rect x="-7" y="2.7" width="14" height="1.8" rx=".5"/></g>
+            <circle transform="rotate(67.5)" cy="-44" r="1.3"/>
+            <g transform="rotate(90) translate(0 -44)"><rect x="-7" y="-4.5" width="14" height="1.8" rx=".5"/><rect x="-7" y="-0.9" width="5.6" height="1.8" rx=".5"/><rect x="1.4" y="-0.9" width="5.6" height="1.8" rx=".5"/><rect x="-7" y="2.7" width="14" height="1.8" rx=".5"/></g>
+            <circle transform="rotate(112.5)" cy="-44" r="1.3"/>
+            <g transform="rotate(135) translate(0 -44)"><rect x="-7" y="-4.5" width="5.6" height="1.8" rx=".5"/><rect x="1.4" y="-4.5" width="5.6" height="1.8" rx=".5"/><rect x="-7" y="-0.9" width="5.6" height="1.8" rx=".5"/><rect x="1.4" y="-0.9" width="5.6" height="1.8" rx=".5"/><rect x="-7" y="2.7" width="14" height="1.8" rx=".5"/></g>
+            <circle transform="rotate(157.5)" cy="-44" r="1.3"/>
+            <g transform="rotate(180) translate(0 -44)"><rect x="-7" y="-4.5" width="14" height="1.8" rx=".5"/><rect x="-7" y="-0.9" width="14" height="1.8" rx=".5"/><rect x="-7" y="2.7" width="5.6" height="1.8" rx=".5"/><rect x="1.4" y="2.7" width="5.6" height="1.8" rx=".5"/></g>
+            <circle transform="rotate(202.5)" cy="-44" r="1.3"/>
+            <g transform="rotate(225) translate(0 -44)"><rect x="-7" y="-4.5" width="5.6" height="1.8" rx=".5"/><rect x="1.4" y="-4.5" width="5.6" height="1.8" rx=".5"/><rect x="-7" y="-0.9" width="14" height="1.8" rx=".5"/><rect x="-7" y="2.7" width="5.6" height="1.8" rx=".5"/><rect x="1.4" y="2.7" width="5.6" height="1.8" rx=".5"/></g>
+            <circle transform="rotate(247.5)" cy="-44" r="1.3"/>
+            <g transform="rotate(270) translate(0 -44)"><rect x="-7" y="-4.5" width="14" height="1.8" rx=".5"/><rect x="-7" y="-0.9" width="5.6" height="1.8" rx=".5"/><rect x="1.4" y="-0.9" width="5.6" height="1.8" rx=".5"/><rect x="-7" y="2.7" width="5.6" height="1.8" rx=".5"/><rect x="1.4" y="2.7" width="5.6" height="1.8" rx=".5"/></g>
+            <circle transform="rotate(292.5)" cy="-44" r="1.3"/>
+            <g transform="rotate(315) translate(0 -44)"><rect x="-7" y="-4.5" width="5.6" height="1.8" rx=".5"/><rect x="1.4" y="-4.5" width="5.6" height="1.8" rx=".5"/><rect x="-7" y="-0.9" width="5.6" height="1.8" rx=".5"/><rect x="1.4" y="-0.9" width="5.6" height="1.8" rx=".5"/><rect x="-7" y="2.7" width="5.6" height="1.8" rx=".5"/><rect x="1.4" y="2.7" width="5.6" height="1.8" rx=".5"/></g>
+            <circle transform="rotate(337.5)" cy="-44" r="1.3"/>
+          </g>
+          <circle r="35" fill="url(#auth-an-loi)" stroke="url(#auth-an-vang)" stroke-width="1.5"/>
+          <circle r="29" fill="none" stroke="#9fe3c3" stroke-opacity=".22" stroke-width=".8"/>
+          <g class="auth-an-kiem" fill="url(#auth-an-vang)">
+            <path d="M0 -28 L3.2 -22 L3.2 8 L-3.2 8 L-3.2 -22 Z"/>
+            <path d="M0 -24 V6" stroke="#fff6da" stroke-opacity=".75" stroke-width=".9" fill="none"/>
+            <path d="M-11 8.5 Q0 13 11 8.5 L11 11.5 Q0 16 -11 11.5 Z"/>
+            <rect x="-1.9" y="13" width="3.8" height="10" rx="1"/>
+            <circle cy="26" r="3"/>
+          </g>
+        </svg>
+      </div>
+      <div id="auth-vao" class="auth-mat auth-mat-vao">
+        <h1 id="auth-title">Tu Tiên Pixel Online</h1>
+        <p class="auth-sub">Tiên lộ mở ra, đạo hữu cùng hành.</p>
+        <div class="auth-hoa-van" aria-hidden="true"><i></i></div>
+        <div class="auth-cot">
+          <div class="auth-field">
+            <label class="auth-nhan" for="auth-name">Đạo hiệu</label>
+            <div class="auth-o">
+              <svg class="auth-o-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4.2 4.4-6 8-6s6.8 1.8 8 6"/></svg>
+              <input id="auth-name" type="text" autocomplete="username"
+                     maxlength="64" placeholder="Nhập đạo hiệu" spellcheck="false">
+            </div>
+          </div>
+          <div class="auth-field">
+            <div class="auth-nhan-hang">
+              <label class="auth-nhan" for="auth-pass">Mật khẩu</label>
+              <button id="auth-quen-mo" class="auth-quen-mo" type="button">Quên mật khẩu?</button>
+            </div>
+            <div class="auth-o auth-o-mat-khau">
+              <svg class="auth-o-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/></svg>
+              <input id="auth-pass" type="password" autocomplete="current-password"
+                     maxlength="72" placeholder="Tối thiểu 6 ký tự">
+              <button id="auth-xem-pass" class="auth-xem" type="button"
+                      aria-label="Hiện mật khẩu" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="mo" d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle class="mo" cx="12" cy="12" r="3"/><path class="gach" d="M4 4l16 16"/></svg></button>
+            </div>
+          </div>
+          <div id="auth-captcha" class="auth-field auth-captcha hidden">
+            <label class="auth-nhan" for="auth-captcha-ma">Mã bảo mật</label>
+            <div class="auth-captcha-row">
+              <input id="auth-captcha-ma" type="text" autocomplete="off" autocapitalize="characters"
+                     maxlength="8" placeholder="Mã bảo mật" spellcheck="false">
+              <button id="auth-captcha-anh" class="auth-captcha-anh" type="button"
+                      title="Bấm để đổi mã khác" aria-label="Đổi mã bảo mật khác">
+                <img id="auth-captcha-img" alt="Mã bảo mật" width="150" height="50" draggable="false">
+              </button>
+            </div>
+          </div>
+          <label class="auth-terms-check">
+            <input id="auth-terms" type="checkbox">
+            <span>Tôi đồng ý với <a href="terms.html" target="_blank" rel="noopener" data-legal>Điều khoản sử dụng</a>, <a href="privacy.html" target="_blank" rel="noopener" data-legal>Chính sách quyền riêng tư</a> và Quy tắc cộng đồng: không khoan dung nội dung phản cảm, quấy rối hoặc lạm dụng.</span>
+          </label>
+          <details class="auth-terms-details">
+            <summary>Đọc nhanh quy tắc cộng đồng</summary>
+            <p>Không đăng nội dung thù ghét, tình dục, đe doạ, lừa đảo hoặc vi phạm pháp luật. Bạn có thể báo cáo tin nhắn và chặn người chơi; nội dung bị báo cáo sẽ được nhà phát triển xem xét và xử lý trong vòng 24 giờ.</p>
+          </details>
+        </div>
+        <div class="auth-cot">
+          <p id="auth-msg" class="auth-msg" aria-live="polite"></p>
+          <div class="auth-actions" role="group" aria-label="Chọn cách vào game">
+            <button id="auth-submit" class="auth-btn is-active" type="button">Đăng nhập</button>
+            <button id="auth-toggle" class="auth-btn" type="button">Đăng ký</button>
+          </div>
+          <div class="auth-hoac" aria-hidden="true"><span>hoặc</span></div>
+          <button id="auth-guest" class="auth-guest" type="button">
+            Chơi ngay không cần tài khoản
+          </button>
+          <p class="auth-guest-note">Tài khoản khách nhớ trên máy này · đăng ký để giữ nhân vật lâu dài</p>
+        </div>
+      </div>
+      <div id="auth-quen" class="auth-mat auth-mat-quen hidden">
+        <button id="auth-quen-ve" class="auth-ve" type="button" aria-label="Quay lại đăng nhập">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Quay lại</span>
+        </button>
+        <h2 class="auth-quen-tieu">Tìm Lại Mật Khẩu</h2>
+        <p class="auth-sub">Mã 6 số gửi về email đã liên kết với đạo hiệu.</p>
+        <div class="auth-hoa-van" aria-hidden="true"><i></i></div>
+        <div id="auth-quen-b1">
+          <div class="auth-field">
+            <label class="auth-nhan" for="auth-quen-ten">Đạo hiệu</label>
+            <div class="auth-o">
+              <svg class="auth-o-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4.2 4.4-6 8-6s6.8 1.8 8 6"/></svg>
+              <input id="auth-quen-ten" type="text" autocomplete="username"
+                     maxlength="12" placeholder="Đạo hiệu đăng nhập" spellcheck="false">
+            </div>
+          </div>
+          <div id="auth-quen-captcha" class="auth-quen-captcha"></div>
+          <button id="auth-quen-gui" class="auth-btn is-active auth-btn-rong" type="button">Gửi mã</button>
+        </div>
+        <div id="auth-quen-b2" class="hidden">
+          <div class="auth-field">
+            <label class="auth-nhan" for="auth-quen-ma">Mã 6 số</label>
+            <div class="auth-o">
+              <svg class="auth-o-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></svg>
+              <input id="auth-quen-ma" type="text" inputmode="numeric" autocomplete="one-time-code"
+                     maxlength="6" placeholder="Mã trong email" spellcheck="false">
+            </div>
+          </div>
+          <div class="auth-field">
+            <label class="auth-nhan" for="auth-quen-pass">Mật khẩu mới</label>
+            <div class="auth-o">
+              <svg class="auth-o-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2.5 2.5M14 9l2 2"/></svg>
+              <input id="auth-quen-pass" type="password" autocomplete="new-password"
+                     maxlength="72" placeholder="Tối thiểu 6 ký tự">
+            </div>
+          </div>
+          <button id="auth-quen-dat" class="auth-btn is-active auth-btn-rong" type="button">Đặt mật khẩu</button>
+          <button id="auth-quen-lai" class="auth-lien" type="button">Gửi lại mã</button>
+        </div>
+        <p id="auth-quen-msg" class="auth-msg" aria-live="polite"></p>
+        <a id="auth-quen-trang" class="auth-lien hidden" href="https://tutienpixel.online/quen-mat-khau.html"
+           target="_blank" rel="noopener">Mở trang tìm lại mật khẩu</a>
+      </div>
+    </div>
+    <div class="auth-duoi">
+      <nav id="auth-tai" class="auth-tai" aria-label="Tải game về máy">
+        <a id="tai-game-hub" class="auth-tai-nut" href="https://thienthuonline.vn/tai-game" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>
+          <span>Tải game</span>
+        </a>
+      </nav>
+      <nav class="auth-community" aria-label="Cộng đồng Tu Tiên Pixel">
+        <details id="auth-zalo" class="auth-zalo">
+          <summary class="auth-tai-nut auth-zalo-nut" aria-label="Chọn Box Zalo">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v13H9l-5 3V4zM8 9h8M8 13h5"/></svg>
+            <span>Box Zalo</span>
+          </summary>
+          <div class="auth-zalo-ds">
+            <a href="https://zalo.me/g/ktb5khygwsop0fwrmp96" target="_blank" rel="noopener noreferrer">Box 1</a>
+            <a href="https://zalo.me/g/qwqpir2lbrctvqp6gnix" target="_blank" rel="noopener noreferrer">Box 2</a>
+            <a href="https://zalo.me/g/d7edzxxngqjd8fndmnaw" target="_blank" rel="noopener noreferrer">Box 3</a>
+            <a href="https://zalo.me/g/reovr7sfk9xnmnh6kxb9" target="_blank" rel="noopener noreferrer">Box 5</a>
+          </div>
+        </details>
+      </nav>
+    </div>
+    <nav class="auth-legal" aria-label="Pháp lý và hỗ trợ">
+      <a href="privacy.html" target="_blank" rel="noopener" data-legal>Quyền riêng tư</a>
+      <a href="terms.html" target="_blank" rel="noopener" data-legal>Điều khoản</a>
+      <a href="support.html" target="_blank" rel="noopener" data-legal>Hỗ trợ</a>
+    </nav>
+    </div>
+  </div>
+  <div id="hud" class="hidden">
+    <div id="tay-trai" class="tay-trai">
+      <nav id="tt-cot" class="tt-cot" aria-label="Cột lệnh"></nav>
+      <button id="tt-mo" class="tt-mo" type="button" aria-controls="tt-cot"
+              aria-expanded="false" aria-label="Mở cột lệnh"><span aria-hidden="true"></span></button>
+    </div>
+    <div id="hud-left" class="panel" role="button" tabindex="0"
+         aria-label="Mở Hành Trang" aria-controls="bag"
+         aria-haspopup="dialog" aria-expanded="false"
+         title="Mở Hành Trang (B)">
+      <div class="hud-id">
+        <div class="face-frame">
+          <canvas id="hud-face" width="96" height="96"></canvas>
+        </div>
+        <div class="hud-info">
+          <div id="hud-name">Đạo hữu</div>
+          <div id="hud-realm">Phàm Nhân</div>
+        </div>
+        <div id="hud-wallet" class="hud-wallet" aria-label="Linh Thạch hiện có: 0"
+             title="Linh Thạch hiện có">
+          <span class="stone-mark" aria-hidden="true">◈</span>
+          <strong id="hud-stones">0</strong>
+        </div>
+        <div class="hon-thu" id="row-hq" hidden title="Oán Hồn" aria-label="Oán Hồn"></div>
+        <div class="bar thin" id="row-hs" hidden title="Huyết Sát" aria-label="Huyết Sát"><i id="bar-hs" class="fill hs"></i></div>
+      </div>
+      <div class="bar resource-bar" id="row-hp">
+        <i id="bar-hp" class="fill hp"></i><span class="resource-icon hp-icon" aria-hidden="true">♥</span>
+        <span class="bar-label">Khí Huyết</span><strong id="value-hp" class="bar-value">100 / 100</strong>
+      </div>
+      <div class="bar resource-bar" id="row-mp">
+        <i id="bar-mp" class="fill mp"></i><span class="resource-icon mp-icon" aria-hidden="true">✦</span>
+        <span id="label-mp" class="bar-label">Linh Lực</span><strong id="value-mp" class="bar-value">0 / 0</strong>
+      </div>
+      <div class="bar resource-bar" id="row-sp">
+        <i id="bar-sp" class="fill sp"></i><span class="resource-icon sp-icon" aria-hidden="true">◉</span>
+        <span class="bar-label">Thần Thức</span><strong id="value-sp" class="bar-value">20 / 20</strong>
+      </div>
+      <div class="bar resource-bar" id="row-bp">
+        <i id="bar-bp" class="fill bp"></i><span class="resource-icon bp-icon" aria-hidden="true">◆</span>
+        <span class="bar-label">Giáp</span><strong id="value-bp" class="bar-value">40 / 40</strong>
+      </div>
+      <div class="bar thin" id="row-xp"><i id="bar-xp" class="fill xp"></i><span id="xp-label">Đạo Hạnh</span></div>
+    </div>
+    <div id="hud-btns" class="hud-btns">
+      <button id="btn-su-kien" type="button" title="Sự Kiện" aria-label="Mở bảng Sự Kiện"
+              aria-haspopup="dialog">
+        <img class="hud-icon" src="assets/ui/hud-icons/icon-hud-event.png?v=ddd58e1d7332" alt="">
+      </button>
+      <button id="btn-fishing-stop" class="hidden" type="button"
+              title="Dừng tự động câu cá" aria-label="Dừng tự động câu cá">
+        Dừng câu
+      </button>
+      <button id="btn-chat-compose" type="button" title="Chat nhanh (Enter)"
+              aria-label="Mở thanh chat" aria-controls="quick-chat"
+              aria-expanded="false">Chat</button>
+      <button id="btn-chat" title="Thư" aria-label="Mở khung Thư"
+              aria-controls="thu" aria-haspopup="dialog" aria-expanded="false">
+        <img class="hud-icon" src="assets/ui/hud-icons/icon-hud-mail.png?v=5ecca4436647" alt="">
+      </button>
+      <button id="btn-sect" title="Tông Môn" aria-label="Mở Tông Môn">
+        <img class="hud-icon" src="assets/ui/hud-icons/icon-hud-sect.png?v=9e978bfddcf1" alt="">
+      </button>
+      <button id="btn-settings" type="button" title="Cài Đặt · Settings"
+              aria-label="Cài Đặt và tài khoản (Settings &amp; Account)">
+        <img class="hud-icon" src="assets/ui/hud-icons/icon-hud-gear.png?v=0bf01e21c9a0" alt="">
+      </button>
+    </div>
+    <div id="hud-journal">
+      <div id="hud-buffs" class="hud-buffs hidden" aria-live="off"></div>
+      <div id="quest-tracker" class="panel hidden">
+        <div class="quest-head">
+          <button id="quest-open" type="button" title="Xem chi tiết việc đang làm">
+            <span class="q-stage" id="quest-stage">
+              <span class="q-stage-full" id="quest-stage-full">Giai đoạn 1</span>
+              <span class="q-stage-short" id="quest-stage-short">Giai đoạn 1</span>
+            </span>
+            <span class="q-more" aria-hidden="true">☰</span>
+          </button>
+          <button id="quest-collapse" type="button" class="q-collapse"
+                  aria-controls="quest-objectives" aria-expanded="true"
+                  aria-label="Thu gọn nhiệm vụ" title="Thu gọn nhiệm vụ">▴</button>
+        </div>
+        <ul id="quest-objectives"></ul>
+        <div class="q-hint" id="quest-hint" hidden></div>
+      </div>
+    </div>
+    <div id="hud-right" class="panel">
+      <canvas id="minimap" width="180" height="135"
+              aria-label="Chạm để nhân vật tự di chuyển tới vị trí trên bản đồ"
+              title="Chạm để nhân vật tự di chuyển tới vị trí trên bản đồ"></canvas>
+      <div id="hud-map">Chân Núi Tản Viên</div>
+      <div id="hud-weather" class="hidden" role="status" aria-live="off"></div>
+    </div>
+    <section id="party-hud" class="panel hidden" aria-label="Tổ đội">
+      <header class="party-head">
+        <span>Tổ Đội</span>
+        <button id="party-fold" class="party-fold" type="button" aria-expanded="true"
+                aria-controls="party-members" aria-label="Thu gọn tổ đội"
+                title="Thu gọn tổ đội"><i aria-hidden="true"></i><b id="party-count">0/6</b></button>
+        <button id="party-chat" class="party-manage party-chat" type="button"
+                aria-label="Chat tổ đội" title="Chat tổ đội"><svg viewBox="0 0 12 12" width="12" height="12"
+                aria-hidden="true"><path d="M1.5 2h9a.5.5 0 0 1 .5.5v5a.5.5 0 0 1-.5.5H5l-2.5 2V8h-1a.5.5 0 0 1-.5-.5v-5a.5.5 0 0 1 .5-.5z"
+                fill="currentColor"/></svg></button>
+        <button id="party-manage" class="party-manage" type="button"
+                aria-label="Quản lý tổ đội" title="Rời đội · nhường · mời rời">☰</button>
+      </header>
+      <div id="party-buff" class="party-buff hidden"></div>
+      <div id="party-members"></div>
+      <div id="party-say" class="party-say hidden" role="status" aria-live="polite"></div>
+    </section>
+    <div id="hud-target" class="panel hidden">
+      <div class="t-head">
+        <span id="target-name">Bọ Ngựa</span>
+        <span id="target-level">CG.1</span>
+      </div>
+      <div class="bar"><i id="bar-target-hp" class="fill hp"></i><span id="target-hp">2 / 2</span></div>
+    </div>
+    <section id="invite-hud" class="panel hidden" role="dialog"
+             aria-live="assertive" aria-label="Lời mời đang chờ" aria-hidden="true">
+      <div class="invite-kicker">LỜI MỜI</div>
+      <div class="invite-head">
+        <strong id="invite-title">Lời mời</strong>
+        <span id="invite-from"></span>
+      </div>
+      <p id="invite-text"></p>
+      <div id="invite-actions" class="invite-actions">
+        <button id="invite-accept" class="invite-action accept" type="button">Đồng ý</button>
+        <button id="invite-decline" class="invite-action decline" type="button">Không</button>
+      </div>
+    </section>
+    <div id="ritual-caption" class="hidden"></div>
+    <div id="world-chat-banner" class="world-chat-banner hidden" role="status"
+         aria-live="polite" aria-label="Chat Thế Giới">
+      <span id="world-chat-line"></span>
+    </div>
+    <div id="dh-chat-banner" class="world-chat-banner dh-chat-banner hidden" role="status"
+         aria-live="polite" aria-label="Chat Đạo Hữu, Tông Môn, Tổ Đội">
+      <span id="dh-chat-line" class="dh-chat-line"></span>
+    </div>
+    <div id="quick-chat" class="panel quick-chat hidden" role="group"
+         aria-label="Thanh chat">
+      <div class="quick-chat-channels" role="tablist" aria-label="Kênh chat">
+        <button id="quick-chat-map" class="quick-chat-channel on" type="button"
+                role="tab" aria-selected="true">Bản Đồ</button>
+        <button id="quick-chat-world" class="quick-chat-channel" type="button"
+                role="tab" aria-selected="false">Thế Giới</button>
+        <button id="quick-chat-party" class="quick-chat-channel hidden" type="button"
+                role="tab" aria-selected="false">Tổ Đội</button>
+        <button id="quick-chat-daohuu" class="quick-chat-channel hidden" type="button"
+                role="tab" aria-selected="false">Đạo Hữu</button>
+      </div>
+      <input id="quick-chat-input" type="text" maxlength="200" autocomplete="off"
+             spellcheck="false" placeholder="Nhập lời muốn nói…"
+             aria-label="Lời muốn nói">
+      <button id="quick-chat-send" class="quick-chat-action" type="button">Gửi</button>
+      <button id="quick-chat-close" class="quick-chat-action secondary" type="button">Đóng</button>
+    </div>
+    <div id="hud-foot">
+      <div id="game-clock" title="Giờ máy chủ (UTC+7)">--:--:--</div>
+      <div id="hud-where"><span id="hud-pos">( 0 , 0 )</span> · <span id="hud-fps">60 FPS</span></div>
+    </div>
+    <div id="hud-keys" class="panel dim">
+      <b>WASD</b>/<b>↑↓←→</b> di chuyển · <b>Space</b> xuất chiêu ·
+      <b>E</b> quan sát · <b>Tab</b> đổi mục tiêu · <b>Q</b> đả tọa · <b>1–8</b> tung chiêu · <b>F</b> ngự kiếm · <b>B</b> túi đồ · <b>N</b> kỹ năng · <b>H J K L</b> vòng chiêu · <b>P</b> tỉ thí · <b>Shift</b> bật/tắt chạy · <b>T</b> tự động · <b>Enter</b> nói chuyện · <b>Esc</b> menu
+    </div>
+    <section id="thu" class="panel hidden" role="dialog" aria-label="Khung Thư">
+      <header class="thu-head">
+        <span class="thu-nhan">✉</span>
+        <div class="thu-danh">
+          <span id="thu-title" class="thu-title">Bản Đồ</span>
+          <span id="thu-note" class="thu-note"></span>
+        </div>
+        <button id="thu-chan" class="thu-close thu-chan hidden" type="button"
+                aria-label="Danh sách đã chặn">⊘</button>
+        <button id="thu-close" class="thu-close" type="button"
+                aria-label="Đóng khung Thư">✕</button>
+      </header>
+      <div id="thu-chan-list" class="thu-chan-list hidden" aria-label="Người đã chặn"></div>
+      <div class="thu-than">
+        <nav id="thu-rail" class="thu-rail" aria-label="Danh sách mục"></nav>
+        <div class="thu-chinh">
+          <div id="thu-log" class="thu-log" role="log" aria-live="polite"></div>
+          <div id="thu-act" class="thu-act hidden"></div>
+          <div class="thu-row">
+            <input id="thu-input" type="text" maxlength="200" autocomplete="off"
+                   spellcheck="false" placeholder="Nói với đồng đạo quanh đây…"
+                   aria-label="Lời muốn nói">
+            <button id="thu-send" class="thu-send" type="button" aria-label="Gửi">Gửi</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div id="hotbar" class="hotbar hidden" role="group" aria-label="Thanh chiêu">
+      <button id="hb-thu" class="hb-thu" type="button" aria-expanded="true"
+              aria-label="Ẩn thanh chiêu" title="Ẩn / hiện thanh chiêu">▾</button>
+    </div>
+    <div id="phu-bar" class="phu-bar hidden" role="group" aria-label="Thanh phù chú"></div>
+  </div>
+  <aside id="skill-test-panel" class="hidden" aria-label="Bảng thử tám bí tịch">
+    <div class="skill-test-title">LOCAL · TEST 8 BÍ TỊCH</div>
+    <div class="skill-test-buttons">
+      <button type="button" data-test-skill="hoa_cau"><kbd>3</kbd> Hỏa Cầu</button>
+      <button type="button" data-test-skill="phong_nhan"><kbd>4</kbd> Phong Nhẫn</button>
+      <button type="button" data-test-skill="phong_doc"><kbd>9</kbd> Cơn Lốc Phong Độc</button>
+      <button type="button" data-test-skill="bang_thau"><kbd>5</kbd> Băng Châm</button>
+      <button type="button" data-test-skill="dia_thich"><kbd>6</kbd> Địa Thích</button>
+      <button type="button" data-test-skill="ma_hon_phe"><kbd>0</kbd> Ma Hồn Phệ</button>
+      <button type="button" data-test-skill="nguyet_quang"><kbd>-</kbd> Nguyệt Quang</button>
+      <button type="button" data-test-skill="kim_quang_cu_kiem"><kbd>=</kbd> Cự Kiếm</button>
+      <button type="button" data-test-skill="ngu_sac_than_chuong"><kbd>9</kbd> Thiên Kiếm</button>
+      <button type="button" data-test-skill="huyet_buc_chuong"><kbd>[</kbd> Huyết Bức</button>
+      <button type="button" data-test-skill="huyet_liem_tram"><kbd>]</kbd> Liêm Trảm</button>
+      <button type="button" data-test-skill="tu_anh_phuoc_tien"><kbd>\</kbd> Tứ Ảnh</button>
+      <button type="button" data-test-skill="xich_ma_hoa_than"><kbd>'</kbd> Quỷ Thân</button>
+      <button type="button" data-test-skill="kim_cuong_hoa_than"><kbd>;</kbd> Kim Cương</button>
+      <button type="button" data-test-skill="cuu_u_ma_trao"><kbd>,</kbd> Ma Trảo</button>
+      <button type="button" data-test-skill="phi_long_tai_thien"><kbd>.</kbd> Phi Long</button>
+      <button type="button" data-test-skill="hoanh_tao_mac_ngan"><kbd>/</kbd> Hoành Tảo</button>
+      <button type="button" data-test-skill="son_ha_nhap_hoa"><kbd>`</kbd> Sơn Hà</button>
+      <button type="button" data-test-skill="tu_van_cuong_phong">Cuồng Phong</button>
+      <button type="button" data-test-skill="tu_van_ma_vuc">Ma Vực</button>
+      <button type="button" data-test-skill="cuu_u_hac_trao">Hắc Trảo</button>
+      <button type="button" data-test-skill="hac_vu_xuyen_tam">Xuyên Tâm</button>
+      <button type="button" data-test-skill="thanh_long_ngam">Long Ngâm</button>
+      <button type="button" data-test-skill="cuu_thien_lien_am">Liên Âm</button>
+      <button type="button" data-test-skill="bich_nguc_giang_dao">Giáng Đao</button>
+      <button type="button" data-test-skill="bich_viem_doan_son">Đoạn Sơn</button>
+      <button type="button" data-test-skill="ngoc_luu_chan_am">Trấn Hà</button>
+      <button type="button" data-test-skill="huyet_nguyet_am_thuc">Câu Hồn</button>
+      <button type="button" data-test-skill="am_huyet_ma_chuong">Quỷ Môn</button>
+      <button type="button" data-test-skill="ngu_hoa_thuong_vu">Hoả Vũ</button>
+      <button type="button" data-test-skill="tieu_canh_kiem_tran">Canh Kiếm</button>
+      <button type="button" data-test-skill="huyet_nguyet_luan_liem">Bách Quỷ</button>
+      <button type="button" data-test-skill="anh_dao_phong_tran">Anh Đào</button>
+      <button type="button" data-test-skill="kim_long_phap_tuong">Pháp Tướng</button>
+      <button type="button" data-test-passive="kim_quang_chao"><kbd>7</kbd> <span data-passive-label>Kim Quang</span></button>
+      <button type="button" data-test-passive="moc_xuan"><kbd>8</kbd> <span data-passive-label>Mộc Xuân</span></button>
+    </div>
+    <small>0, 3–6, 9: công kích · 7–8: bị động khi mất Khí Huyết · Không hao Linh Lực · Có hồi chiêu</small>
+  </aside>
+  <div id="touch-ui" class="hidden">
+    <div id="dpad" aria-label="Điều khiển di chuyển">
+      <button class="dpad-btn up" type="button" data-dx="0" data-dy="-1" aria-label="Đi lên">▲</button>
+      <button class="dpad-btn left" type="button" data-dx="-1" data-dy="0" aria-label="Đi sang trái">◀</button>
+      <button id="btn-run" class="dpad-run" type="button" aria-label="Bật tắt chạy">Chạy</button>
+      <button class="dpad-btn right" type="button" data-dx="1" data-dy="0" aria-label="Đi sang phải">▶</button>
+      <button class="dpad-btn down" type="button" data-dx="0" data-dy="1" aria-label="Đi xuống">▼</button>
+    </div>
+    <div id="joystick" class="hidden" aria-label="Joystick di chuyển">
+      <div class="joystick-ring" aria-hidden="true"></div>
+      <div id="joystick-thumb" class="joystick-thumb" aria-hidden="true"></div>
+      <button id="joystick-run" class="joystick-run" type="button"
+              aria-label="Bật tắt chạy">Chạy</button>
+    </div>
+    <div id="touch-buttons">
+      <button id="btn-target" class="tbtn utility target-touch" type="button" aria-label="Đổi mục tiêu">
+        <img class="hud-icon" src="assets/ui/hud-icons/icon-hud-doi.png?v=0583b2848be1" alt="">
+        <span class="skill-name">Đổi</span>
+      </button>
+      <button id="btn-fly" class="tbtn utility fly-touch" type="button" aria-label="Ngự kiếm">
+        <img class="hud-icon" src="assets/ui/hud-icons/icon-hud-phi-hanh.png?v=3eb1daf05dec" alt="">
+        <span class="skill-name">Phi Hành</span>
+      </button>
+      <button id="btn-auto-touch" class="tbtn utility auto-touch" type="button"
+              aria-label="Bật tắt Tự Động" aria-pressed="false">
+        <img class="hud-icon" src="assets/ui/hud-icons/icon-hud-tu-dong.png?v=f7f97be625dc" alt="">
+        <span class="skill-name">Auto</span>
+      </button>
+      <button id="btn-fishing-stop-touch" class="tbtn utility fishing-stop-touch hidden"
+              type="button" aria-label="Dừng tự động câu cá" aria-pressed="false">
+        <span class="skill-glyph">×</span>
+        <span class="skill-name">Dừng câu</span>
+      </button>
+      <button id="btn-meditate-touch" class="tbtn utility meditate-touch" type="button"
+              aria-label="Tọa thiền" aria-pressed="false">
+        <img class="hud-icon" src="assets/ui/hud-icons/icon-hud-toa.png?v=b7c0ecbc831e" alt="">
+        <span class="skill-name">Tọa</span>
+      </button>
+      <button id="qs-0" class="tbtn skill qs-o qs-pos-0 trong dim" type="button" data-qs="0" aria-label="Phím H: ô trống">
+        <span class="skill-key">H</span>
+        <img class="qs-img hidden" alt="" draggable="false">
+        <span class="skill-glyph">+</span>
+        <b class="skill-count hidden"></b>
+        <span class="skill-name">Trống</span>
+        <strong class="skill-cooldown hidden"></strong>
+      </button>
+      <button id="qs-1" class="tbtn skill qs-o qs-pos-1 trong dim" type="button" data-qs="1" aria-label="Phím J: ô trống">
+        <span class="skill-key">J</span>
+        <img class="qs-img hidden" alt="" draggable="false">
+        <span class="skill-glyph">+</span>
+        <b class="skill-count hidden"></b>
+        <span class="skill-name">Trống</span>
+        <strong class="skill-cooldown hidden"></strong>
+      </button>
+      <button id="qs-2" class="tbtn skill qs-o qs-pos-2 trong dim" type="button" data-qs="2" aria-label="Phím K: ô trống">
+        <span class="skill-key">K</span>
+        <img class="qs-img hidden" alt="" draggable="false">
+        <span class="skill-glyph">+</span>
+        <b class="skill-count hidden"></b>
+        <span class="skill-name">Trống</span>
+        <strong class="skill-cooldown hidden"></strong>
+      </button>
+      <button id="qs-3" class="tbtn skill qs-o qs-pos-3 trong dim" type="button" data-qs="3" aria-label="Phím L: ô trống">
+        <span class="skill-key">L</span>
+        <img class="qs-img hidden" alt="" draggable="false">
+        <span class="skill-glyph">+</span>
+        <b class="skill-count hidden"></b>
+        <span class="skill-name">Trống</span>
+        <strong class="skill-cooldown hidden"></strong>
+      </button>
+      <button id="qs-edit" class="qs-edit" type="button" aria-label="Sửa vòng phím H J K L">✎</button>
+      <button id="btn-attack" class="tbtn attack-touch" type="button" aria-label="Đánh thường">
+        <span class="skill-key">SPC</span><span class="attack-slash" aria-hidden="true"></span>
+        <span class="skill-name">Công Thường</span>
+      </button>
+    </div>
+    <div id="qs-picker" class="qs-picker hidden" role="dialog" aria-label="Chọn thứ gán vào phím"></div>
+  </div>
+  <div id="mate-menu" class="hidden" role="dialog" aria-label="Việc làm với đạo hữu">
+    <button id="mate-close" class="mate-x" type="button" aria-label="Đóng">✕</button>
+    <div class="mate-head">
+      <span id="mate-name">đạo hữu</span>
+      <span id="mate-sub" class="mate-sub"></span>
+    </div>
+    <div id="mate-acts"></div>
+  </div>
+  <aside id="dh-toast" class="dh-toast hidden" aria-live="polite" aria-label="Đại Hội Tu Tiên">
+    <button id="dh-toast-pill" class="dh-toast-pill hidden" type="button" aria-label="Mở thông báo Đại Hội">
+      <span class="dh-toast-icon" aria-hidden="true">⚔</span>
+      <b id="dh-toast-pill-clock">--:--</b>
+    </button>
+    <div id="dh-toast-card" class="dh-toast-card">
+      <header class="dh-toast-head">
+        <div class="dh-toast-title">
+          <strong id="dh-toast-label">Chốt sổ sau</strong>
+          <small id="dh-toast-sub">Đại Hội Tu Tiên</small>
+        </div>
+        <b id="dh-toast-clock">--:--</b>
+        <button id="dh-toast-min" class="dh-toast-min" type="button" aria-label="Thu gọn" title="Thu gọn">–</button>
+      </header>
+      <p id="dh-toast-msg" class="dh-toast-msg hidden"></p>
+      <div class="dh-toast-actions">
+        <button id="dh-toast-act" class="dh-toast-btn main" type="button">Ghi Danh</button>
+        <button id="dh-toast-more" class="dh-toast-btn" type="button">Chi tiết</button>
+      </div>
+    </div>
+  </aside>
+  <div id="inspect" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="inspect-name">
+    <div class="scroll-panel narrow inspect-panel">
+      <header class="inspect-head">
+        <div class="inspect-id">
+          <span class="sheet-kicker">XEM THÔNG TIN</span>
+          <h2 id="inspect-name">Đạo hữu</h2>
+          <span id="inspect-realm" class="inspect-realm"></span>
+        </div>
+        <button id="inspect-close" class="inspect-x" type="button" aria-label="Đóng">✕</button>
+      </header>
+      <div id="inspect-sect" class="inspect-sect none" aria-label="Tông môn"></div>
+      <section class="inspect-paper" aria-label="Trang bị">
+        <div class="equipment-board inspect-board">
+          <canvas id="inspect-avatar" width="128" height="136" aria-label="Hình nhân vật"></canvas>
+          <div id="inspect-slots"></div>
+        </div>
+        <p id="inspect-item" class="inspect-item moi" aria-live="polite"></p>
+      </section>
+      <section class="inspect-info" aria-label="Chỉ số">
+        <h3 class="inspect-cap">Trang bị cộng thêm</h3>
+        <div id="inspect-summary" class="equipment-summary"></div>
+        <h3 class="inspect-cap">Chỉ số</h3>
+        <div id="inspect-stats" class="inspect-stats"></div>
+      </section>
+    </div>
+  </div>
+  <div id="daihoi" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="dh-title">
+    <div class="scroll-panel narrow daihoi-panel">
+      <header class="dh-head">
+        <div>
+          <span class="sheet-kicker">ĐÀI LUẬN VÕ</span>
+          <h2 id="dh-title">Đại Hội Tu Tiên</h2>
+        </div>
+        <strong id="dh-clock" class="dh-clock">--:--</strong>
+      </header>
+      <nav id="dh-tabs" class="dh-tabs" aria-label="Mục Đại Hội">
+        <button type="button" data-tab="ky" class="on" aria-pressed="true">Ghi Danh</button>
+        <button type="button" data-tab="kq" aria-pressed="false">Kết Quả</button>
+        <button type="button" data-tab="diem" aria-pressed="false">Đổi Điểm</button>
+      </nav>
+      <section id="dh-tab-ky">
+        <div id="dh-phase" class="dh-phase">Chưa mở sổ</div>
+        <div id="dh-info" class="dh-info"></div>
+        <p id="dh-msg" class="dh-msg hidden"></p>
+        <button id="dh-act" class="btn-main" type="button">Ghi Danh Dự Hội</button>
+        <button id="dh-hd" class="btn-sub dh-hd" type="button"><i aria-hidden="true"></i>Xem Hướng Dẫn</button>
+      </section>
+      <section id="dh-tab-kq" class="hidden"><div id="dh-kq" class="dh-kq"></div></section>
+      <section id="dh-tab-diem" class="hidden"><div id="dh-diem" class="dh-diem"></div></section>
+      <button id="dh-close" class="btn-sub" type="button">Lui Bước</button>
+    </div>
+  </div>
+  <div id="encyclopedia" class="overlay trong hidden" role="dialog" aria-modal="true"
+       aria-labelledby="encyclopedia-title">
+    <section class="encyclopedia-panel">
+      <header class="encyclopedia-head">
+        <div>
+          <span class="sheet-kicker">BÁCH KHOA · CẬP NHẬT</span>
+          <h2 id="encyclopedia-title">Bách Khoa Game</h2>
+          <p>Xem vật phẩm, kỹ năng, quái và bản đồ.</p>
+        </div>
+        <div class="encyclopedia-head-meta">
+          <span id="encyclopedia-sync" class="encyclopedia-sync">Đang đồng bộ</span>
+          <button id="encyclopedia-close" class="encyclopedia-close" type="button"
+                  aria-label="Đóng Bách Khoa Game">×</button>
+        </div>
+      </header>
+      <div class="encyclopedia-body">
+        <nav id="encyclopedia-rail" class="encyclopedia-rail" aria-label="Chuyên mục bách khoa"></nav>
+        <main class="encyclopedia-main">
+          <div class="encyclopedia-toolbar">
+            <label class="encyclopedia-search">
+              <span aria-hidden="true">⌕</span>
+              <input id="encyclopedia-search" type="search"
+                     placeholder="Tìm tên hoặc công dụng" autocomplete="off">
+            </label>
+            <span class="encyclopedia-hint">Chọn mục để xem</span>
+            <span id="encyclopedia-count" class="encyclopedia-count"></span>
+          </div>
+          <div class="encyclopedia-content">
+            <section class="encyclopedia-list-wrap" aria-label="Danh sách tra cứu">
+              <div id="encyclopedia-list" class="encyclopedia-list"></div>
+            </section>
+            <article id="encyclopedia-detail" class="encyclopedia-detail"
+                     aria-live="polite"></article>
+          </div>
+        </main>
+      </div>
+    </section>
+  </div>
+  <div id="dialog" class="overlay trong hidden">
+    <div class="scroll-panel narrow">
+      <h2 id="dialog-title">Bia Đá</h2>
+      <p id="dialog-text"></p>
+      <div id="dialog-reward" class="reward hidden"></div>
+      <div id="dialog-choices" class="dlg-choices hidden"></div>
+      <button id="dialog-action" class="btn-main hidden" type="button">Nhận</button>
+      <button id="dialog-close" class="btn-sub" type="button">Lui Bước</button>
+    </div>
+  </div>
+  <div id="appearance-shop" class="overlay hidden" role="dialog" aria-modal="true"
+       aria-labelledby="appearance-title">
+    <section class="appearance-panel">
+      <header class="appearance-head">
+        <h2 id="appearance-title">Tủ Ngoại Hình</h2>
+        <span class="appearance-wallet" aria-label="Linh Thạch hiện có">
+          <strong id="appearance-stones">0</strong> LT
+        </span>
+        <button id="appearance-x" class="appearance-x" type="button"
+                aria-label="Đóng Tủ Ngoại Hình">✕</button>
+      </header>
+      <nav id="appearance-categories" class="appearance-categories"
+           aria-label="Nhóm ngoại hình"></nav>
+      <div class="appearance-body">
+        <section class="appearance-preview-card" aria-label="Nhân vật đang thử ngoại hình">
+          <canvas id="appearance-preview" width="176" height="238"
+                  aria-label="Xem trước nhân vật"></canvas>
+          <strong id="appearance-preview-name">Thanh Y</strong>
+          <span id="appearance-preview-state">Đang mặc</span>
+          <div class="appearance-actions">
+            <button id="appearance-apply" class="appearance-apply" type="button">Đang mặc</button>
+            <button id="appearance-reset" class="appearance-reset" type="button">Hoàn tác</button>
+          </div>
+          <div id="appearance-status" class="appearance-status" aria-live="polite"></div>
+        </section>
+        <div id="appearance-options" class="appearance-options" aria-label="Các mẫu ngoại hình"></div>
+      </div>
+    </section>
+  </div>
+  <div id="gacha" class="overlay trong hidden" role="dialog" aria-modal="true" aria-labelledby="gacha-title">
+    <div class="scroll-panel gacha-panel">
+      <button id="gacha-close" class="panel-x" type="button" aria-label="Rời Tàng Kinh Các">✕</button>
+      <header class="gacha-head">
+        <h2 id="gacha-title">Rút Bí Tịch</h2>
+        <span id="gacha-stones" class="gacha-stones">0 Linh Thạch</span>
+      </header>
+      <div id="gacha-pools" class="gacha-pools" role="tablist" aria-label="Chọn cấp Tàng Kinh Các"></div>
+      <div id="gacha-grid" class="gacha-grid" aria-live="off"></div>
+      <p id="gacha-say" class="gacha-say"></p>
+      <div id="gacha-haul" class="gacha-haul hidden"></div>
+      <footer class="gacha-foot">
+        <button id="gacha-one" class="btn-main" type="button">Rút 1 · 100</button>
+        <button id="gacha-ten" class="btn-main" type="button">Rút 10 · 1.000</button>
+        <button id="gacha-rates" class="btn-sub" type="button">Tỉ Lệ</button>
+      </footer>
+    </div>
+  </div>
+  <div id="hop-mo" class="overlay trong hidden" role="dialog" aria-modal="true" aria-labelledby="hop-title">
+    <div class="scroll-panel gacha-panel hop-panel">
+      <button id="hop-close" class="panel-x" type="button" aria-label="Đóng hộp">✕</button>
+      <header class="gacha-head">
+        <h2 id="hop-title">Hộp Vạn Bảo</h2>
+        <span id="hop-step" class="gacha-stones"></span>
+      </header>
+      <div id="hop-grid" class="gacha-grid hop-grid" aria-live="off"></div>
+      <p id="hop-say" class="gacha-say"></p>
+      <div id="hop-haul" class="gacha-haul hidden"></div>
+      <footer class="gacha-foot">
+        <button id="hop-next" class="btn-main" type="button">Tiếp ›</button>
+      </footer>
+    </div>
+  </div>
+  <div id="bitichluc" class="overlay trong hidden" role="dialog" aria-modal="true" aria-labelledby="bt-title">
+    <div class="scroll-panel bt-panel">
+      <button id="bt-close" class="panel-x" type="button" aria-label="Đóng Bí Tịch Lục">✕</button>
+      <header class="bt-head">
+        <h2 id="bt-title">Bí Tịch Lục</h2>
+        <input id="bt-find" class="bt-find" type="search" placeholder="Tìm tên, hệ, hiệu ứng…" autocomplete="off" aria-label="Tìm bí tịch trong mọi đạo">
+        <span id="bt-count" class="gacha-stones">Đã có 0/0</span>
+      </header>
+      <div id="bt-body" class="bt-body">
+        <nav id="bt-rail" class="bt-rail" aria-label="Chia theo đạo"></nav>
+        <div class="bt-main">
+          <div id="bt-banner" class="bt-banner"></div>
+          <div id="bt-groups" class="bt-groups" aria-label="Lọc trong mục"></div>
+          <div id="bt-list" class="bt-list"></div>
+        </div>
+        <div id="bt-detail" class="bt-detail" aria-live="polite"></div>
+      </div>
+      <p id="bt-note" class="bt-note"></p>
+    </div>
+  </div>
+  <div id="worldmap" class="overlay trong hidden" role="dialog" aria-modal="true" aria-labelledby="wm-title">
+    <div class="scroll-panel wm-panel">
+      <button id="wm-close" class="panel-x" type="button" aria-label="Đóng bản đồ thế giới">✕</button>
+      <header class="wm-head">
+        <h2 id="wm-title">Bản Đồ Thế Giới</h2>
+        <span id="wm-here" class="wm-here"></span>
+      </header>
+      <div id="wm-stage" class="wm-stage">
+        <canvas id="wm-canvas" tabindex="0"
+                aria-label="Bản đồ thế giới. Kéo để xem, cuộn hoặc chụm để thu phóng, chạm một vùng để xem chi tiết."></canvas>
+        <div class="wm-tools" role="group" aria-label="Thu phóng bản đồ">
+          <button id="wm-zin" type="button" aria-label="Phóng to" title="Phóng to (+)">+</button>
+          <button id="wm-zout" type="button" aria-label="Thu nhỏ" title="Thu nhỏ (-)">−</button>
+          <button id="wm-me" type="button" aria-label="Về chỗ bạn đang đứng" title="Chỗ bạn đang đứng">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.4"/><circle cx="12" cy="12" r="8"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg>
+          </button>
+          <button id="wm-fit" type="button" aria-label="Xem toàn cảnh" title="Toàn cảnh (0)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+          </button>
+        </div>
+        <aside id="wm-card" class="wm-card hidden" aria-live="polite"></aside>
+      </div>
+      <p class="wm-hint">
+        <span class="wm-key"><i class="you"></i>Bạn</span>
+        <span class="wm-key"><i class="road"></i>Đường nối</span>
+        <span class="wm-key"><i class="tele"></i>Truyền tống</span>
+        <span class="wm-key"><i class="quest">!</i>Nhiệm vụ</span>
+        <span class="wm-tip">Kéo để xem · cuộn / chụm để thu phóng · chạm một vùng để xem chi tiết</span>
+      </p>
+    </div>
+  </div>
+  <div id="bag" class="overlay trong hidden" role="dialog" aria-modal="true" aria-labelledby="bag-title">
+    <div class="scroll-panel hanh-trang-panel">
+      <button id="bag-close" class="panel-x" type="button" aria-label="Đóng hành trang">✕</button>
+      <header class="bag-head">
+        <div class="bag-title-row"><span class="sheet-kicker"></span><h2 id="bag-title">Hành Trang</h2>
+          <button id="bag-giftcode" class="bag-giftcode" type="button" title="Nhập gift code" aria-label="Gift Code">
+            <span aria-hidden="true">🎁</span> Gift Code</button></div>
+        <div class="bag-head-stats">
+          <div id="bag-wallet" class="wallet" aria-label="Linh Thạch hiện có">
+            <span class="stone-mark" aria-hidden="true">◈</span>
+            <span class="wallet-label">Linh Thạch</span><strong id="stone-count">0</strong>
+            <i id="stone-day" class="wallet-ngay" aria-hidden="true"><i id="stone-day-fill"></i></i>
+          </div>
+          <span id="bag-count" class="bag-count">0 / 90 ô</span>
+          <button id="bag-expand" class="bag-expand" type="button" aria-label="Mở thêm ô túi">+</button>
+        </div>
+      </header>
+      <div class="ht-than">
+        <nav id="ht-rail" class="ht-rail" aria-label="Mục trong hành trang">
+          <button class="ht-muc on" type="button" data-tab="trang-bi">Trang Bị</button>
+          <button class="ht-muc" type="button" data-tab="bi-tich">Bí Tịch</button>
+          <button id="ht-muc-ls" class="ht-muc hidden" type="button" data-tab="linh-sung">Linh Sủng</button>
+          <button class="ht-muc" type="button" data-tab="tu-dong">Tự Động Đánh</button>
+          <button class="ht-muc" type="button" data-tab="dot-pha">Đột Phá</button>
+          <button class="ht-muc" type="button" data-tab="hoat-dong">Hoạt Động</button>
+          <button id="ht-menu" class="ht-muc ht-menu" type="button" data-tab="cai-dat">Cài Đặt</button>
+        </nav>
+        <div class="ht-chinh">
+          <div id="ht-trang-bi" class="ht-tab">
+            <div class="bag-shell">
+              <section class="equipment-pane" aria-label="Các ô trang bị">
+                <div class="equipment-board">
+                  <canvas id="equipment-avatar" width="128" height="136" aria-label="Nhân vật đang trang bị"></canvas>
+                  <div id="equipment-slots"></div>
+                </div>
+                <div id="equipment-summary" class="equipment-summary"></div>
+              </section>
+              <section class="inventory-pane" aria-label="Hành Trang">
+                <div id="bag-filters" class="bag-filters" role="tablist" aria-label="Loại đồ trong Hành Trang">
+                  <button type="button" class="bag-filter on" role="tab" aria-selected="true" data-filter="trang-bi">Trang Bị</button>
+                  <button type="button" class="bag-filter" role="tab" aria-selected="false" data-filter="vat-pham">Vật Phẩm</button>
+                  <button type="button" class="bag-filter" role="tab" aria-selected="false" data-filter="dao-thuat">Đạo Thuật</button>
+                </div>
+                <div id="bag-list" class="bag-list"></div>
+                <p id="bag-empty" class="dim-note">Không có đồ trong mục này.</p>
+              </section>
+            </div>
+          </div>
+          <div id="ht-so" class="ht-tab hidden">
+            <div id="skill-list" class="skill-list"></div>
+          </div>
+          <div id="ht-linh-sung" class="ht-tab hidden"></div>
+          <div id="ht-tu-dong" class="ht-tab hidden">
+            <section id="td-bo" class="td-bo thu" aria-label="Bộ combo">
+              <button type="button" id="td-bo-mo" class="td-bo-mo"
+                      aria-expanded="false" aria-controls="td-bo-than">Combo ▾</button>
+              <div id="td-bo-than" class="td-bo-than hidden">
+              <div class="td-bo-hang">
+                <div id="td-bo-chip" class="td-bo-chip" role="radiogroup" aria-label="Chọn bộ combo"></div>
+              </div>
+              <div class="td-bo-hang td-bo-viec">
+                <button type="button" id="td-bo-moi" class="td-bo-nut">+ Bộ mới</button>
+                <button type="button" id="td-bo-ten" class="td-bo-nut">Đổi tên</button>
+                <button type="button" id="td-bo-xoa" class="td-bo-nut td-bo-nguy">Xoá</button>
+                <button type="button" id="td-bo-loai-nut" class="td-bo-nut td-bo-loai-nut"
+                        aria-expanded="false" aria-controls="td-bo-loai">Tự đổi theo mục tiêu ▾</button>
+              </div>
+              <form id="td-bo-form" class="td-bo-form hidden" autocomplete="off">
+                <label for="td-bo-input" id="td-bo-form-nhan" class="td-bo-form-nhan">Tên bộ</label>
+                <input id="td-bo-input" class="td-bo-input" type="text" maxlength="14"
+                       autocomplete="off" spellcheck="false" enterkeyhint="done">
+                <button type="submit" class="td-bo-nut td-bo-chinh">Lưu</button>
+                <button type="button" id="td-bo-huy" class="td-bo-nut">Huỷ</button>
+              </form>
+              <div id="td-bo-loai" class="td-bo-loai hidden"></div>
+              </div>
+            </section>
+            <div id="td-uu-tien" class="td-uu-tien" role="radiogroup" aria-label="Ưu tiên mục tiêu của Tự Động">
+              <button type="button" role="radio" data-uu-tien="auto" title="Gần nhất">Tự động</button>
+              <button type="button" role="radio" data-uu-tien="boss" title="Boss trước">Boss</button>
+              <button type="button" role="radio" data-uu-tien="quai" title="Quái thường trước, né boss">Quái</button>
+              <button type="button" role="radio" data-uu-tien="nguoi" title="Người đánh được (tỉ thí, đồ sát, Tông Môn Chiến) trước">Nhân vật</button>
+              <button type="button" role="radio" data-uu-tien="mau" title="Con ít máu nhất trong tầm trước">Máu ít</button>
+            </div>
+            <div id="td-bo-dang" class="td-bo-dang hidden"></div>
+            <div id="td-list" class="td-list" role="group" aria-label="Chiêu dùng cho Tự Động"></div>
+            <div class="td-thao-tac">
+              <button type="button" id="td-goc" class="td-goc" disabled>↺ Thứ tự gốc</button>
+            </div>
+          </div>
+          <div id="ht-hoat-dong" class="ht-tab hidden"></div>
+          <div id="menu" class="ht-tab hidden">
+            <div id="cd-nhom" class="bag-filters cd-nhom" role="tablist" aria-label="Nhóm cài đặt">
+              <button type="button" class="bag-filter on" role="tab" aria-selected="true" data-nhom="dieu-khien">Điều khiển</button>
+              <button type="button" class="bag-filter" role="tab" aria-selected="false" data-nhom="hinh-anh">Hình ảnh</button>
+              <button type="button" class="bag-filter" role="tab" aria-selected="false" data-nhom="am-thanh">Âm thanh</button>
+              <button type="button" class="bag-filter" role="tab" aria-selected="false" data-nhom="khac">Khác</button>
+              <button type="button" class="bag-filter" role="tab" aria-selected="false" data-nhom="tai-khoan">Tài khoản</button>
+            </div>
+            <section class="cd-than" data-nhom-than="dieu-khien">
+              <div class="cd-dong">
+                <span class="cd-nhan">Điều khiển</span>
+                <div id="menu-touch" class="cd-seg" role="group" aria-label="Điều khiển">
+                  <button type="button" data-gia="keyboard">Bàn phím</button>
+                  <button type="button" data-gia="touch">Cảm ứng</button>
+                </div>
+              </div>
+              <div class="cd-dong">
+                <span class="cd-nhan">Kiểu di chuyển</span>
+                <div id="menu-touch-style" class="cd-seg" role="group" aria-label="Kiểu di chuyển">
+                  <button type="button" data-gia="dpad">Phím hướng</button>
+                  <button type="button" data-gia="joystick">Joystick</button>
+                </div>
+              </div>
+              <div id="menu-co-nut" class="cd-dong" role="group" aria-label="Cỡ nút cảm ứng">
+                <span class="cd-nhan">Cỡ nút</span>
+                <div class="cd-so">
+                  <button type="button" data-buoc="-1" aria-label="Thu nhỏ nút">−</button>
+                  <b id="menu-co-nut-pt">100%</b>
+                  <button type="button" data-buoc="1" aria-label="Phóng to nút">+</button>
+                </div>
+              </div>
+              <button id="menu-move-layout" class="cd-dong cd-nut" type="button"><span class="cd-nhan">Chỉnh nút di chuyển</span><i aria-hidden="true">›</i></button>
+            </section>
+            <section class="cd-than hidden" data-nhom-than="hinh-anh">
+              <div class="cd-dong">
+                <span class="cd-nhan">Màn hình</span>
+                <div id="menu-khoa-xoay" class="cd-seg" role="group" aria-label="Hướng màn hình">
+                  <button type="button" data-gia="tu-do">Tự do</button>
+                  <button type="button" data-gia="ngang">Ngang</button>
+                  <button type="button" data-gia="doc">Dọc</button>
+                </div>
+              </div>
+              <div class="cd-dong">
+                <span class="cd-nhan">Bố cục màn dọc</span>
+                <div id="menu-doc-gon" class="cd-seg" role="group" aria-label="Bố cục màn dọc">
+                  <button type="button" data-gia="1">Gọn</button>
+                  <button type="button" data-gia="0">Cũ</button>
+                </div>
+              </div>
+              <div class="cd-dong">
+                <span class="cd-nhan">Đồ hoạ<small id="menu-gfx-so"></small></span>
+                <div id="menu-gfx" class="cd-seg" role="group" aria-label="Đồ hoạ"></div>
+              </div>
+              <div class="cd-dong">
+                <span class="cd-nhan">Tỉ lệ phóng<small id="menu-zoom-so"></small></span>
+                <div id="menu-zoom" class="cd-seg" role="group" aria-label="Tỉ lệ phóng"></div>
+              </div>
+              <div class="cd-dong">
+                <span class="cd-nhan">Tông cảnh vật</span>
+                <div id="menu-theme" class="cd-so cd-so-ten">
+                  <button type="button" data-buoc="-1" aria-label="Tông trước">‹</button>
+                  <b id="menu-theme-ten">Thuỷ Mặc</b>
+                  <button type="button" data-buoc="1" aria-label="Tông sau">›</button>
+                </div>
+              </div>
+              <div class="cd-dong">
+                <span class="cd-nhan">Thời tiết<small id="menu-weather-so"></small></span>
+                <div id="menu-weather" class="cd-seg" role="group" aria-label="Thời tiết">
+                  <button type="button" data-gia="full">Đầy đủ</button>
+                  <button type="button" data-gia="visual">Không tiếng</button>
+                  <button type="button" data-gia="off">Tắt</button>
+                </div>
+              </div>
+              <div class="cd-dong">
+                <span class="cd-nhan">Người chơi khác</span>
+                <div id="menu-nguoi" class="cd-seg" role="group" aria-label="Người chơi khác">
+                  <button type="button" data-gia="0">Hiện tất cả</button>
+                  <button type="button" data-gia="1">Đồng đội</button>
+                  <button type="button" data-gia="2">Ẩn hết</button>
+                </div>
+              </div>
+              <div class="cd-dong">
+                <span class="cd-nhan">Khoá FPS<small id="menu-fps-so"></small></span>
+                <div id="menu-fps" class="cd-seg" role="group" aria-label="Khoá FPS">
+                  <button type="button" data-gia="0">Tự động</button>
+                  <button type="button" data-gia="20">20</button>
+                  <button type="button" data-gia="30">30</button>
+                  <button type="button" data-gia="60">60</button>
+                </div>
+              </div>
+              <button id="menu-tuha" class="cd-dong cd-gat" type="button" role="switch" aria-checked="true"><span class="cd-nhan">Tự hạ đồ hoạ khi giật</span><i aria-hidden="true"></i></button>
+            </section>
+            <section class="cd-than hidden" data-nhom-than="am-thanh">
+              <div class="cd-dong">
+                <span class="cd-nhan">Âm lượng</span>
+                <div id="audio-vol" class="cd-seg" role="group" aria-label="Âm lượng"></div>
+              </div>
+              <button id="audio-tick-music" class="cd-dong cd-gat" type="button" role="switch" aria-checked="true"><span class="cd-nhan">Nhạc nền</span><i aria-hidden="true"></i></button>
+              <button id="audio-tick-sfx" class="cd-dong cd-gat" type="button" role="switch" aria-checked="true"><span class="cd-nhan">Hiệu ứng</span><i aria-hidden="true"></i></button>
+            </section>
+            <section class="cd-than hidden" data-nhom-than="khac">
+              <button id="menu-guide" class="cd-dong cd-gat" type="button" role="switch" aria-checked="true"><span class="cd-nhan">Mũi tên chỉ đường</span><i aria-hidden="true"></i></button>
+              <button id="menu-minimap" class="cd-dong cd-gat" type="button" role="switch" aria-checked="true"><span class="cd-nhan">Bản đồ nhỏ</span><i aria-hidden="true"></i></button>
+              <h3 class="cd-muc">Chat thế giới</h3>
+              <button id="chat-tick-thien-dao" class="cd-dong cd-gat" type="button" role="switch" aria-checked="true"><span class="cd-nhan">Thiên Đạo</span><i aria-hidden="true"></i></button>
+              <button id="chat-tick-nguoi" class="cd-dong cd-gat" type="button" role="switch" aria-checked="true"><span class="cd-nhan">Chat người chơi</span><i aria-hidden="true"></i></button>
+              <button id="chat-tick-moi-doi" class="cd-dong cd-gat" type="button" role="switch" aria-checked="true"><span class="cd-nhan">Mời tổ đội</span><i aria-hidden="true"></i></button>
+              <h3 class="cd-muc">Hỗ trợ</h3>
+              <button id="menu-thoat-ket" class="cd-dong cd-nut" type="button"><span class="cd-nhan">Thoát kẹt</span><i aria-hidden="true">›</i></button>
+              <button id="menu-feedback" class="cd-dong cd-nut" type="button"><span class="cd-nhan">Góp ý</span><i aria-hidden="true">›</i></button>
+            </section>
+            <section class="cd-than hidden" data-nhom-than="tai-khoan">
+              <p id="menu-player" class="menu-player" aria-live="polite"></p>
+            <section class="menu-account" aria-labelledby="menu-account-title">
+              <h3 id="menu-account-title">Tài khoản · Account</h3>
+              <div class="menu-account-actions">
+                <button id="menu-logout" class="btn-sub menu-logout" type="button">Đăng xuất</button>
+                <button id="menu-delete-account" class="btn-sub menu-delete-account hidden" type="button">
+                  Xoá tài khoản · Delete Account
+                </button>
+              </div>
+              <p id="account-login-name" class="account-login-name hidden"></p>
+              <div id="account-email-link" class="account-email-link hidden">
+                <button id="account-email-open" class="btn-sub account-email-open" type="button">Liên kết email</button>
+                <p id="account-email-done" class="account-email-done hidden"></p>
+                <form id="account-email-form" class="account-email-form hidden" novalidate>
+                  <div id="account-email-buoc1" class="account-email-step">
+                    <p id="account-email-help" class="account-email-help"></p>
+                    <input id="account-email-input" type="email" autocomplete="email"
+                           placeholder="Email" maxlength="254" aria-label="Email">
+                    <input id="account-email-current" class="hidden" type="password" autocomplete="current-password"
+                           placeholder="Mật khẩu hiện tại" maxlength="128" aria-label="Mật khẩu hiện tại">
+                    <input id="account-email-password" class="hidden" type="password" autocomplete="new-password"
+                           placeholder="Mật khẩu mới (ít nhất 6 ký tự)" minlength="6" maxlength="72"
+                           aria-label="Mật khẩu mới">
+                    <button id="account-email-send" class="btn-sub" type="submit">Gửi mã xác nhận</button>
+                  </div>
+                  <div id="account-email-buoc2" class="account-email-step hidden">
+                    <p id="account-email-sent" class="account-email-help account-email-sent"></p>
+                    <input id="account-email-code" type="text" inputmode="numeric"
+                           autocomplete="one-time-code" maxlength="10"
+                           placeholder="Mã xác nhận" aria-label="Mã xác nhận">
+                    <button id="account-email-confirm" class="btn-sub" type="submit">Xác nhận</button>
+                    <div class="account-email-row">
+                      <button id="account-email-resend" class="btn-sub" type="button">Gửi lại</button>
+                      <button id="account-email-change" class="btn-sub" type="button">Đổi email</button>
+                    </div>
+                  </div>
+                </form>
+                <p id="account-email-msg" class="account-email-msg" aria-live="polite"></p>
+              </div>
+            </section>
+            <nav class="menu-legal" aria-label="Pháp lý và hỗ trợ">
+              <a href="privacy.html" target="_blank" rel="noopener" data-legal>Chính sách quyền riêng tư</a>
+              <a href="terms.html" target="_blank" rel="noopener" data-legal>Điều khoản sử dụng</a>
+              <a href="support.html" target="_blank" rel="noopener" data-legal>Hỗ trợ</a>
+            </nav>
+            </section>
+          </div>
+          <div id="ht-dot-pha" class="ht-tab hidden">
+            <div id="cs-seg" class="cs-seg" role="tablist" aria-label="Đột Phá">
+              <button type="button" role="tab" class="on" aria-selected="true" data-cs="pha-quan">Phá Quan</button>
+              <button type="button" role="tab" aria-selected="false" data-cs="chi-so">Chỉ Số</button>
+              <button type="button" role="tab" aria-selected="false" data-cs="linh-can">Linh Căn</button>
+            </div>
+            <div id="chi-so-view" class="cs-view hidden" aria-live="off"></div>
+            <div id="linh-can-view" class="cs-view lc-view hidden" aria-live="polite"></div>
+            <div id="breakthrough-widget">
+              <button id="btn-breakthrough" type="button"
+                      aria-controls="breakthrough-panel" aria-expanded="false">
+                <span class="scroll-icon" aria-hidden="true"><i></i></span>
+                <span id="breakthrough-button-label">Tiến Độ Đột Phá</span>
+                <b id="breakthrough-badge">0/0</b>
+              </button>
+              <section id="breakthrough-panel" class="breakthrough-sheet hidden"
+                       aria-label="Tiến độ đột phá cảnh giới" aria-live="polite">
+                <div class="breakthrough-head">
+                  <div>
+                    <span class="sheet-kicker">PHÁ QUAN LỤC</span>
+                    <h2 id="breakthrough-title">Đột Phá Cảnh Giới</h2>
+                  </div>
+                  <button id="breakthrough-close" type="button" aria-label="Thu tờ tiến độ">×</button>
+                </div>
+                <div id="breakthrough-route" class="breakthrough-route"></div>
+                <div id="breakthrough-requirements"></div>
+                <div id="breakthrough-status" class="breakthrough-status"></div>
+                <div id="breakthrough-place" class="breakthrough-place"></div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="bag-detail" class="bag-detail hidden" role="dialog" aria-modal="true" aria-label="Chi tiết vật phẩm"></div>
+    </div>
+  </div>
+  <div id="downed" class="overlay hidden" role="dialog" aria-modal="true"
+       aria-labelledby="downed-title">
+    <div class="downed-panel">
+      <div class="downed-mark" aria-hidden="true">×</div>
+      <h2 id="downed-title">Gục</h2>
+      <p class="downed-tale">Khí huyết đã cạn.</p>
+      <p class="downed-timer">Tự hồi sau <b id="downed-count">60s</b></p>
+      <button id="downed-spot" class="downed-btn primary" type="button">
+        <b>Hồi sinh</b>
+        <small id="downed-spot-note">Tại chỗ</small>
+      </button>
+      <button id="downed-home" class="downed-btn" type="button">
+        <b>Về làng</b>
+        <small>Miễn phí</small>
+      </button>
+      <button id="downed-watch" class="downed-btn ghost" type="button">
+        <b>Nằm xem</b>
+        <small>Để đó</small>
+      </button>
+    </div>
+  </div>
+  <button id="downed-badge" class="hidden" type="button"
+          aria-label="Mở lại bảng trọng thương">Trọng Thương</button>
+  <div id="skill-pop" class="overlay trong hidden" role="dialog" aria-modal="true"
+       aria-label="Mô tả chiêu thức">
+    <div class="scroll-panel narrow skill-pop-panel">
+      <button id="skill-pop-close" class="panel-x" type="button" aria-label="Đóng mô tả chiêu">✕</button>
+      <div id="skill-pop-body"></div>
+      <div id="skill-pop-foot" class="skill-pop-foot hidden">
+        <button id="skill-pop-use" class="btn-main hidden" type="button">Gắn vào phím 2</button>
+      </div>
+    </div>
+  </div>
+    </div>
+  <div id="delete-account" class="hidden" role="dialog" aria-modal="true"
+       aria-labelledby="delete-account-title" aria-describedby="delete-account-text">
+    <div class="delete-account-panel">
+      <h2 id="delete-account-title">Xoá tài khoản?<small>Delete account?</small></h2>
+      <div id="delete-account-text" class="delete-account-text">
+        <p>Tài khoản <b id="delete-account-name"></b>, nhân vật và toàn bộ tiến trình đã lưu trên
+           máy chủ sẽ bị <b>xoá vĩnh viễn</b>. Không thể hoàn tác.</p>
+        <p lang="en">Your account, character and all saved progress will be
+           <b>permanently deleted</b> from our servers. This cannot be undone.</p>
+      </div>
+      <label id="delete-account-xac" class="delete-account-xac" for="delete-account-input">
+        <span id="delete-account-hoi"></span>
+        <input id="delete-account-input" type="password" maxlength="128"
+               autocomplete="current-password" spellcheck="false" autocapitalize="off">
+      </label>
+      <p id="delete-account-msg" class="delete-account-msg" aria-live="assertive"></p>
+      <div class="delete-account-btns">
+        <button id="delete-account-cancel" class="btn-sub" type="button">Huỷ · Cancel</button>
+        <button id="delete-account-confirm" class="btn-sub delete-account-danger" type="button">
+          Xoá vĩnh viễn · Delete permanently
+        </button>
+        <button id="delete-account-done" class="btn-main hidden" type="button">OK</button>
+      </div>
+    </div>
+  </div>
+  <div id="legal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="legal-title">
+    <div class="legal-panel">
+      <div class="legal-head">
+        <h2 id="legal-title">Pháp lý</h2>
+        <button id="legal-close" class="btn-sub" type="button" aria-label="Đóng">Đóng</button>
+      </div>
+      <div id="legal-body" class="legal-body" tabindex="0"></div>
+    </div>
+  </div>
+  <div id="creator" class="overlay hidden" aria-labelledby="cc-tieu-de">
+    <div class="cc-khung">
+      <h1 id="cc-tieu-de" class="sr-only">Tạo Đạo Thể</h1>
+      <section class="sel-card cc-gioi-o">
+        <h3 class="sr-only"><span class="sel-title">Giới tính</span><span class="sel-count" aria-hidden="true"></span></h3>
+        <div class="row sel" id="opt-gender"></div>
+      </section>
+      <section class="sel-card cc-ao">
+        <h3 class="sr-only"><span class="sel-title">Y phục</span></h3>
+        <div class="preview-stage cc-san" title="Kéo ngang để xoay">
+          <div class="cc-ten-dau" aria-hidden="true">
+            <b id="cc-ten-dau"></b>
+            <span id="cc-canh-gioi"></span>
+          </div>
+          <canvas id="preview" width="256" height="384" aria-label="Nhân vật xem trước"></canvas>
+        </div>
+        <div class="row sel" id="opt-outfit"></div>
+        <div class="cc-ao-ten" aria-live="polite"><span class="sel-count"></span></div>
+      </section>
+      <div class="cc-duoi">
+        <section class="creator-name-section">
+          <label class="sr-only" for="opt-name">Đạo hiệu</label>
+          <input id="opt-name" type="text" maxlength="12" spellcheck="false"
+                 autocomplete="off" autocapitalize="none" autofocus
+                 aria-describedby="name-hint" placeholder="Nhập đạo hiệu">
+          <small id="name-hint">3–12 ký tự, bắt đầu bằng chữ cái, chỉ gồm chữ và số</small>
+        </section>
+        <button id="btn-enter" class="btn-enter" type="button"><span>Bước Vào Tiên Đồ</span></button>
+      </div>
+    </div>
+  </div>
+  <div id="fade"></div>
+  <div id="map-loading" class="hidden">
+    <div class="map-load-box">
+      <span id="map-load-name"></span>
+      <div id="map-load-bar"><div id="map-load-fill"></div></div>
+    </div>
+  </div>
+</div>
+<script src="runtime-config.js?v=f79f7f0cf28e"></script>
+<script src="vendor/supabase.js?v=3beabe058d13"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script src="src/game.9e1736b41564.js"></script>
+</body>
+</html>

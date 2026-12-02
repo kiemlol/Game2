@@ -1,0 +1,42 @@
+ĐỐI CHIẾU BẢN PHÁT HÀNH TUTIENPIXEL NGÀY 02/12/2026
+Đích đọc https://tutienpixel.online/?choi
+
+Phạm vi
+Chỉ GET tài nguyên công khai được HTML, CSS, bundle và manifest khai báo. Không đăng nhập, không tạo nhân vật, không gửi packet game hoặc ghi vào máy chủ nguồn. Snapshot nằm dưới original. Không sửa /workspace/tutienpixel-rebuild hoặc dự án SideStory.
+
+Danh tính snapshot
+HTML SHA-256 7338ab743c8ba3f4d923bfd93de370ee4200cf3fd6025a5edae158d35efcc6bc, dài 78.983 byte.
+Bundle src/game.9e1736b41564.js dài 13.072.194 byte, SHA-256 1a1cfbd25ac7ce2720ff0f9d4307be5bc9477a96aa3176c2729676f584d5e158.
+27 tài nguyên frontend cùng nguồn được tải thành công, giữ nguyên tên file. frontend-resources.json ghi URL, kích thước và SHA-256 từng file. Các file snapshot này được giữ nguyên sau khi tải.
+
+Chênh lệch asset
+ASSET_MANIFEST hiện tại có 2.242 đường dẫn, tổng dung lượng khai báo 61.583.654 byte. So với bundle gốc trong /workspace/tutienpixel-inspection/game.js có 136 đường dẫn mới, 33 đường dẫn đổi hash hoặc kích thước và 1 đường dẫn bị loại khỏi manifest.
+Đã tải đủ 169 file mới/đổi, tổng 5.588.648 byte. Tất cả khớp kích thước khai báo và SHA-256 prefix của ASSET_VERSIONS. Không có mismatch.
+Đường dẫn bị loại khỏi manifest là assets/items/icon_man_ho_tu_bao.png. Đây là khác biệt manifest, việc xoá khỏi build phải đối chiếu cả literal tham chiếu còn lại trong code.
+136 file mới gồm 38 icon item, 64 file ảnh Linh Sủng, 18 ảnh mob Hắc Sát Giáo, 9 atlas/trang phục, 5 nền Hắc Sát Giáo, 1 FX và 1 ảnh thú cưỡi.
+33 file đổi gồm 4 icon item, 4 file atlas/tay của trang phục và 25 ảnh NPC. Toàn bộ tên file, URL, kích thước, SHA-256 và lý do tải nằm trong asset-report.json.
+561 tài nguyên novice/* trước đây trả 404 được thử lại trên đích đang khai báo hiện tại. Cả 561 vẫn trả 404. Không có tài nguyên trước đây thiếu được phục hồi trong nhóm này. Không tự tạo asset thay thế.
+
+Asset ngoài manifest
+Đã đọc thêm các literal asset trong bundle, thuộc tính HTML và url() CSS, giới hạn đường dẫn assets/ và landing-assets/ cùng nguồn. 15 tài nguyên ngoài manifest tải được, gồm các bản nhạc, font và hình website. 14 file khớp hash đã có ở baseline.
+Hình nền đăng nhập mới landing-assets/dang-nhap/long-uyen.webp dài 331.272 byte, SHA-256 bd1e6b5c89ec35c69f276e6291ad4d5c7d8315fc11fecbce802f3a0c33bdca76. File này cần được đưa vào bản cập nhật cùng CSS mới.
+64 literal asset ngoài manifest vẫn trả 404 gốc, chủ yếu layer/tileset cũ. Không có lỗi mạng hoặc timeout trong các lượt tải asset được ghi nhận. Không tải tài nguyên từ đường dẫn đoán hoặc dò thư mục.
+
+Khác biệt code có bằng chứng trực tiếp
+1. Bảng LinhSung mới khai báo 40 kỹ năng cho 8 dòng Linh Sủng, mỗi dòng 5 kỹ năng. Các dòng gồm linh_ho, linh_quy, kim_ho, phong_bao, thanh_loan, loi_oa, de_hon và thuy_xa. Có CAP_MAX=3, vật phẩm linh_sung_dan và hoa_hinh_thach. Đây là kỹ năng đồng hành, không mặc định đồng nghĩa bổ sung 40 kỹ năng nhân vật chính.
+2. Module KetDan mới định nghĩa các giai đoạn 39, 40, 41. CONFIG thay chuỗi blocked của truc_co_3/gia_dan bằng điều kiện questStage=41, hang_tran_dan, van_nien_linh_chi và cờ thang_tam_kiep_ket_dan. KetDan.mo() phụ thuộc HacSatGiao.MO.
+3. Bundle mặc định đặt HacSatGiao.MO=false. Vì vậy code/nội dung Kết Đan và Hắc Sát Giáo có mặt, nhưng trạng thái mở mặc định trong dữ liệu đọc được vẫn bị khoá. Chưa kiểm chứng máy chủ nguồn có truyền điều khiển khác lúc chạy.
+4. Bảng MapData cơ sở giống hệt baseline theo byte/hash của module trích xuất. Bundle bổ sung hai phép gán MapData.HAC_SAT_GIAO và MapData.HAC_SAT_GIAO_TRAN, ID hac_sat_giao và hac_sat_giao_tran, scope party. Có dữ liệu sân phủ và Huyết Sảnh, cùng nhóm mã tạo hình các khu Hắc Sát Giáo khác.
+5. Skills bổ sung sự kiện hiển thị lc_ne để VFX.spawnText vẽ chữ Né màu #3ad8a8. So sánh tập literal string trong module Skills không tìm thấy ID chiêu nhân vật mới ngoài chuỗi sự kiện này. Biến cục bộ đã được minifier đổi tên nên không dùng kích thước file để suy ra thay đổi gameplay.
+6. TileMap thay cách vẽ vũ khí NPC bằng delta điểm neo tay giữa frame chuẩn và frame hiện tại, áp canvas translate cho lượt vẽ front/back. Quan sát này được đối chiếu trực tiếp hai đoạn code trong asset-report-code-TileMap.json.
+7. CONFIG đổi hai giới hạn TOI_DA_THUONG_DOI và TOI_DA_THU_XONG từ 100 lên 150, thêm chủ đề góp ý Hắc Sát Giáo và tham chiếu PHONG_NE_CHANCE.
+8. Module TanNien mới có khoảng thời gian sự kiện 2026-12-31T17:00:00Z đến 2027-01-01T15:00:00Z. Đây là cấu hình thời gian tương lai so với ngày khảo sát.
+Top-level wrapper được nhận diện có 541 block ở baseline và 580 block ở bundle mới. Danh sách tên module xuất phát từ heuristic assignment trong asset-report-module-index.json; không xem heuristic này là bản đồ đầy đủ mọi module hay bằng chứng tất cả tính năng đã chạy.
+
+REA và giới hạn
+Lượt REA đầu trên 14 module cũ/mới vượt giới hạn retained representation khoảng 548 MB. Lượt đó không giữ được Evidence; lỗi và checkpoint trống được lưu rõ, không tính là phân tích thành công.
+Theo hướng dẫn phục hồi, đã thu hẹp sang 6 module mới, tổng 38.101 byte, đặt giới hạn semantic nodes/unknowns và chạy lại. REA MCP analyze_javascript_application thành công, parse đủ 6 file, không có parse failure. Semantics vẫn partial, còn 512 semantic unknowns và các file ngoài lựa chọn chưa phân tích. Kết quả này không chứng minh toàn bộ bundle an toàn hoặc tương đương runtime.
+Summary Evidence ev_23979f198731474054fdfe1fa67b50c39a2996086f531ba0cac02f7b2f340ea7
+Parent Evidence ev_3c8e28b8dfaf93db42d3f8c9c77ec31e87d71a5dd6f285d1cb886fc5fd6c09fd
+Evidence đã checkpoint tại original/rea-evidence-bounded.json. original/rea-selection/provenance.json nối từng module trích xuất với SHA-256 bundle gốc cùng khoảng byte và khoảng ký tự. REA xử lý code như văn bản, không thực thi bundle hoặc liên hệ backend.
+Các kết luận so sánh Skills/CONFIG/TileMap đến từ đọc tĩnh, hash module và file diff độc lập. Phân tích REA thành công bao phủ riêng 6 module mới được liệt kê trong asset-report-rea-summary.json.

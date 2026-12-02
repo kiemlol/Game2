@@ -1,0 +1,38 @@
+services:
+  game:
+    build: .
+    restart: unless-stopped
+    init: true
+    environment:
+      PORT: 3001
+      HOST: 0.0.0.0
+      DATA_FILE: /app/server/data/world.json
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
+    volumes:
+      - game_data:/app/server/data
+    ports:
+      - "${GAME_BIND_ADDRESS:-127.0.0.1}:${GAME_PORT:-3001}:3001"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+  https:
+    image: caddy:2-alpine
+    profiles: [public]
+    restart: unless-stopped
+    depends_on:
+      - game
+    environment:
+      GAME_DOMAIN: ${GAME_DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+volumes:
+  game_data:
+  caddy_data:
+  caddy_config:

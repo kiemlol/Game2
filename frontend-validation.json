@@ -1,0 +1,10 @@
+{
+  "game_bundle_exact": true,
+  "runtime_config_exact": true,
+  "main_html_exact": true,
+  "missing_html_resources": [],
+  "local_html_reference_count": 49,
+  "file_count": 1592,
+  "total_bytes": 102892082,
+  "oversized_files": []
+}

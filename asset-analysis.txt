@@ -1,0 +1,34 @@
+KIỂM KÊ ASSET TUTIENPIXEL
+Nguồn https://tutienpixel.online/?choi
+Ngày 24/11/2026
+
+Phương pháp
+Đọc ASSET_MANIFEST và ASSET_VERSIONS trong bundle game.js gốc, các literal đường dẫn asset, thuộc tính tài nguyên trong HTML và url() của CSS. Chỉ tải URL được nguồn công khai khai báo. Không dò thư mục hoặc tự tạo hình thay thế. Mọi file tải được giữ đúng đường dẫn tương đối bên dưới dist.
+
+Kết quả
+Manifest gốc khai báo 2.107 file, tổng 56.308.725 byte. Trong đó tải được 1.546 file; cả 1.546 đều khớp kích thước manifest và 12 ký tự đầu SHA-256 từ ASSET_VERSIONS. Không có file sai hash hoặc sai kích thước.
+561 file còn lại đều thuộc assets/sprites/novice/, tổng kích thước khai báo 1.265.321 byte. Máy chủ gốc trả HTTP 404. Đã kiểm tra riêng novice/motions.png với query mới và vẫn nhận trang 404 gốc. Đây là hạn chế dữ liệu được nguồn xuất bản cung cấp; không có file mạng bị hết thời gian hoặc bị chặn trong lượt tải.
+Bảng tham chiếu literal có thêm 64 URL trả 404 ngoài manifest, phần lớn là các layer body/hair/outfit 32x48 cũ và hai atlas assets/tiles/tileset_tanvien_32.png, assets/tiles/objects_tanvien.png. Các file này không được bịa hoặc thay thế. Chi tiết từng URL và nơi tham chiếu được lưu trong asset-inventory.json.
+Tổng hợp manifest và các URL bổ sung trong HTML/CSS/runtime có 2.186 đường dẫn được kiểm tra. Tải được 1.561 file, tổng 89.361.178 byte. Còn 625 đường dẫn trả 404 gốc. Không có size mismatch hoặc client-version mismatch.
+
+Các nhóm đã tải
+622 file assets/sprites, gồm 282 file costume và các atlas quái, NPC, thú cưỡi, cá, aura, FX khác.
+467 file assets/items.
+295 file assets/ui.
+121 file assets/objects.
+39 file assets/weapons.
+9 bản nhạc MP3 assets/audio/bgm.
+3 file font gồm font90.png, font90.fnt và Galmuri11-vi.woff2. Trang font90.fnt khai báo page id=0 file=font90.png và bitmap này đã có tại đúng đường dẫn.
+Các hình prologue, logo website, icon và ảnh chia sẻ/landing được giữ nguyên.
+
+Tiles và bản đồ
+Các đường dẫn assets/tiles cũ không nằm trong manifest đang xuất bản và trả 404. Bundle hiện tại không có literal đường dẫn file .json/map ngoài để tải. Dữ liệu bản đồ và thuật toán vẽ nằm trong bundle game.js. Bản mirror giữ nguyên bundle để giữ hình ảnh và cách bố trí gốc thay vì tự dựng tiles mới. Kiểm kê đường dẫn chưa chứng minh mọi nhánh tạo map đã được quan sát lúc chạy.
+Tất cả 1.122 lần xuất hiện literal assets/sprites/novice/ nằm trong hai bảng ASSET_MANIFEST và ASSET_VERSIONS, mỗi đường dẫn xuất hiện hai lần. Các đường dẫn costume đang dùng trong bảng vẽ nhân vật được giữ đầy đủ. Nhận xét này là quan sát tĩnh về literal; nó không chứng minh tuyệt đối mọi nhánh runtime đều không sinh đường dẫn novice bằng phép ghép chuỗi.
+
+Tệp bàn giao
+asset-inventory.json gồm URL nguồn, đường dẫn, vị trí tham chiếu theo chỉ số ký tự trong game.js hoặc file HTML/CSS, kích thước, SHA-256 đầy đủ, prefix phiên bản và kết quả HTTP.
+asset-inventory.csv là bảng tóm tắt tương ứng.
+download-assets.py có thể tái sử dụng file hợp lệ trên máy, ghi nhận các quan sát 404 đã có, tải song song tối đa 8 request và từ chối nội dung HTML giả dạng ảnh.
+
+Giới hạn
+Bản sao chỉ chứa dữ liệu nguồn đang cung cấp công khai. 625 tài nguyên vắng mặt ở chính máy chủ gốc vẫn được ghi nhận rõ. Các khóa phiên bản trong client chỉ là prefix SHA-256 12 ký tự; inventory giữ thêm SHA-256 đầy đủ của từng file đã tải. Các endpoint tài khoản, lưu đám mây và máy chủ game được giữ theo runtime-config do tác vụ mới chưa yêu cầu thay thế backend hoặc chế độ offline.

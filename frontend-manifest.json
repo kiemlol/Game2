@@ -1,0 +1,122 @@
+[
+  {
+    "url": "src/website/chuyen-trang-chu.31b205e06c13.js",
+    "path": "src/website/chuyen-trang-chu.31b205e06c13.js",
+    "bytes": 581
+  },
+  {
+    "url": "src/website/tu-tai-lai.eb86273a77c9.js",
+    "path": "src/website/tu-tai-lai.eb86273a77c9.js",
+    "bytes": 537
+  },
+  {
+    "url": "manifest.webmanifest",
+    "path": "manifest.webmanifest",
+    "bytes": 455
+  },
+  {
+    "url": "styles/main.72f1665a7a91.css",
+    "path": "styles/main.72f1665a7a91.css",
+    "bytes": 460321
+  },
+  {
+    "url": "styles/account.c393b9a1dd52.css",
+    "path": "styles/account.c393b9a1dd52.css",
+    "bytes": 4289
+  },
+  {
+    "url": "styles/auth.f500dd543c10.css",
+    "path": "styles/auth.f500dd543c10.css",
+    "bytes": 25005
+  },
+  {
+    "url": "styles/prologue.64fe7e0af813.css",
+    "path": "styles/prologue.64fe7e0af813.css",
+    "bytes": 25443
+  },
+  {
+    "url": "styles/tam_lo.8015c6d2d611.css",
+    "path": "styles/tam_lo.8015c6d2d611.css",
+    "bytes": 15427
+  },
+  {
+    "url": "styles/tam_lo_cho.5c569ef7b3b3.css",
+    "path": "styles/tam_lo_cho.5c569ef7b3b3.css",
+    "bytes": 13005
+  },
+  {
+    "url": "styles/linh_thu.08aad7c65d70.css",
+    "path": "styles/linh_thu.08aad7c65d70.css",
+    "bytes": 14689
+  },
+  {
+    "url": "styles/van_can.db929ba73b64.css",
+    "path": "styles/van_can.db929ba73b64.css",
+    "bytes": 59955
+  },
+  {
+    "url": "styles/vet_nut.68fde0a718ca.css",
+    "path": "styles/vet_nut.68fde0a718ca.css",
+    "bytes": 3941
+  },
+  {
+    "url": "styles/tam_ma.3e0627623d66.css",
+    "path": "styles/tam_ma.3e0627623d66.css",
+    "bytes": 29259
+  },
+  {
+    "url": "styles/chien_sanh.1034edbd7dc6.css",
+    "path": "styles/chien_sanh.1034edbd7dc6.css",
+    "bytes": 8688
+  },
+  {
+    "url": "styles/than_binh.e413d42ae1f9.css",
+    "path": "styles/than_binh.e413d42ae1f9.css",
+    "bytes": 13201
+  },
+  {
+    "url": "styles/hud_skin.7efb6c6e2f7a.css",
+    "path": "styles/hud_skin.7efb6c6e2f7a.css",
+    "bytes": 87643
+  },
+  {
+    "url": "styles/hud_pixel.cdcc9c099d17.css",
+    "path": "styles/hud_pixel.cdcc9c099d17.css",
+    "bytes": 4714
+  },
+  {
+    "url": "styles/tieu_do_dep.b37c43ee8d3d.css",
+    "path": "styles/tieu_do_dep.b37c43ee8d3d.css",
+    "bytes": 5454
+  },
+  {
+    "url": "styles/quay_dao.37e2d8c2c507.css",
+    "path": "styles/quay_dao.37e2d8c2c507.css",
+    "bytes": 11308
+  },
+  {
+    "url": "styles/cot_truyen.8f0ee943329b.css",
+    "path": "styles/cot_truyen.8f0ee943329b.css",
+    "bytes": 2144
+  },
+  {
+    "url": "styles/creator.d24c57423af3.css",
+    "path": "styles/creator.d24c57423af3.css",
+    "bytes": 11268
+  },
+  {
+    "url": "runtime-config.js?v=f79f7f0cf28e",
+    "path": "runtime-config.js",
+    "bytes": 3875
+  },
+  {
+    "url": "vendor/supabase.js?v=3beabe058d13",
+    "path": "vendor/supabase.js",
+    "bytes": 214101
+  },
+  {
+    "url": "src/game.c80f01858f47.js",
+    "path": "src/game.c80f01858f47.js",
+    "bytes": 12372263
+  }
+]
