@@ -54,6 +54,14 @@ code = code.replace('pntt.guest.v1', 'pntt.independent.guest.v1')
 code = code.replace('players.phamnhan.game', 'players.local')
 if 'window.supabase' in code or 'pntt_session_v1' in code:
     raise SystemExit('A legacy authentication initializer remains.')
+quiz_patches = [
+ ('t.recordBachKhoaAnswer(!0)', 't.recordBachKhoaAnswer(!0,o.question,e)'),
+ ('n.cmd("quest.bachKhoaAnswer",{correct:!0})', 'n.cmd("quest.bachKhoaAnswer",{correct:!0,question:t[1],answer:t[2]})'),
+]
+for before, after in quiz_patches:
+    if code.count(before) != 1:
+        raise SystemExit('Quiz protocol anchor changed: ' + before)
+    code = code.replace(before, after, 1)
 code_digest = hashlib.sha256(code.encode()).hexdigest()
 bundle_path = 'src/game.independent.' + code_digest[:12] + '.js'
 (dist / bundle_path).parent.mkdir(parents=True, exist_ok=True)
