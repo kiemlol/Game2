@@ -1,6 +1,6 @@
 # Cập nhật 03/12/2026
 
-Bản sửa hồi sinh/nhiệm vụ và tối ưu đồng bộ đã qua 127 kiểm thử. Xem [chi tiết đối chiếu và giới hạn phép đo](FIXES-20261203.md). Nhân vật cũ được sửa tương thích mốc hồi sinh và bù quà mốc thiếu mà không cấp lại Linh Thạch.
+Bản sửa hồi sinh/nhiệm vụ và tối ưu đồng bộ đã qua 129 kiểm thử. Xem [chi tiết đối chiếu và giới hạn phép đo](FIXES-20261203.md). Nhân vật cũ được sửa tương thích mốc hồi sinh và bù quà mốc thiếu mà không cấp lại Linh Thạch.
 
 # Triển khai Box ngày 02/12/2026
 

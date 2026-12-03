@@ -1,9 +1,9 @@
 {
   "snapshot_bundle": "src/game.9e1736b41564.js",
   "snapshot_sha256": "1a1cfbd25ac7ce2720ff0f9d4307be5bc9477a96aa3176c2729676f584d5e158",
-  "independent_bundle": "src/game.independent.38f88a6bd42a.js",
-  "independent_sha256": "38f88a6bd42abbf8a33a421920c767eec9358becef50e3fdcb01cfe7d0e9db8e",
-  "html_sha256": "e1090858e3c50c0c6665538b84ba46e7e727ca289e1e80b97beba599f0594315",
+  "independent_bundle": "src/game.independent.8ca82197e804.js",
+  "independent_sha256": "8ca82197e80409d1e7ae41566e8c08243a8959b5d6ec7b36d34bc948d2b8621f",
+  "html_sha256": "5b288d7679e9aefc1b4d40afad18845b6e1399c54e2ec453a603ec5b26e7892d",
   "local_html_resources": 38,
   "missing_html_resources": [],
   "backend": "same-origin Node server, original SDK initialization removed",

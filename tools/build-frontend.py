@@ -8,6 +8,7 @@ import hashlib
 import json
 import re
 import shutil
+import subprocess
 
 root = Path(__file__).resolve().parent.parent
 parser = argparse.ArgumentParser()
@@ -62,12 +63,23 @@ for before, after in quiz_patches:
     if code.count(before) != 1:
         raise SystemExit('Quiz protocol anchor changed: ' + before)
     code = code.replace(before, after, 1)
+# Keep the original image quality, but do not classify active auto movement/combat as idle.
+activity = 'o.activeGameplay=function(){var w=e.SceneWorld,p=w&&w.player;return!!(p&&!p.downed&&!document.hidden&&((p.path&&p.path.length)||["walk","run","attack","cast" ].indexOf(p.state)>=0))},'
+quality_patches = [
+ ('o.idle=function(t){if(M())return!1;', activity + 'o.idle=function(t){if(M()||o.activeGameplay())return!1;'),
+ ('o.lowPower=function(t){return!(!o.lowPowerOn||M())', 'o.lowPower=function(t){return!(!o.lowPowerOn||M()||o.activeGameplay())'),
+]
+for before, after in quality_patches:
+    if code.count(before) != 1:
+        raise SystemExit('Quality activity anchor changed: ' + before)
+    code = code.replace(before, after, 1)
 code_digest = hashlib.sha256(code.encode()).hexdigest()
 bundle_path = 'src/game.independent.' + code_digest[:12] + '.js'
 (dist / bundle_path).parent.mkdir(parents=True, exist_ok=True)
 for stale in (dist / 'src').glob('game.*.js'):
     stale.unlink()
 (dist / bundle_path).write_text(code)
+subprocess.run(["node", "--check", str(dist / bundle_path)], check=True, capture_output=True, text=True)
 for relative in excluded:
     path = dist / relative
     if path.is_file():
