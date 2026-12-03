@@ -1,3 +1,4 @@
+import observed from './reference-observations.json' with {type:'json'};
 import {randomInt} from 'node:crypto';
 /** Authoritative inventory transactions for the independent protocol-28 server.
  * Public food prices/capacities match shipped client rules. Masked gear bonuses
@@ -43,8 +44,7 @@ function grade(item) { return /Địa/.test(item.grade) ? 8 : /Linh/.test(item.g
 function itemNumbers(item) {
   const out = {};
   for (const [key,value] of Object.entries(item)) if (typeof value === 'number' && Number.isFinite(value)) out[key] = value;
-  if (item.slot === 'vu_khi' && !out.atkBonus) out.atkBonus = grade(item)*2;
-  if (['ao','giap','mu','giay'].includes(item.slot) && !out.hpBonus) out.hpBonus = grade(item)*5;
+  for(const [key,value] of Object.entries(observed.d[item.id]||{})) if(typeof item[key]==='number'&&Number.isFinite(value)) out[key]=value;
   return out;
 }
 export function economyNumbers(world,requests) {

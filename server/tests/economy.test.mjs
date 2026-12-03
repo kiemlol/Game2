@@ -37,8 +37,8 @@ test('gear uses ownership, derived stats, binding and reloadable inventory shape
  const f=fixture();f.player.character.save.bag.truc_kiem=1;
  assert.equal((await f.send('item.equip',{itemId:'truc_kiem'})).ok,true);
  assert.equal(f.player.character.save.bag.truc_kiem,undefined);
- assert.equal(getCharacterStats(f.world,f.player).atk,12);
- const reloaded={character:structuredClone(f.persisted())};assert.equal(getCharacterStats(f.world,reloaded).atk,12);
+ assert.equal(getCharacterStats(f.world,f.player).atk,8);
+ const reloaded={character:structuredClone(f.persisted())};assert.equal(getCharacterStats(f.world,reloaded).atk,8);
  assert.equal((await f.send('item.equip',{itemId:'truc_kiem'})).ok,false);
  assert.equal((await f.send('item.unequip',{slotId:'vu_khi'})).ok,true);assert.equal(f.player.character.save.bound.truc_kiem,1);
  assert.equal(getCharacterStats(f.world,f.player).atk,8);
@@ -58,7 +58,7 @@ test('bag consumable depletion, currency charge, invalid discard and sale except
  f.player.character.save.bag.truc_kiem=1;assert.equal((await f.send('item.sell',{itemId:'truc_kiem'})).ok,false);
 });
 test('So d table serves explicit gear balance and refuses unknown or other groups',()=>{
- const f=fixture();assert.deepEqual(economyNumbers(f.world,[['d','truc_kiem'],['d','__proto__'],['c','truc_kiem']]),{truc_kiem:{atkBonus:4,attackTime:0.8}});
+ const f=fixture();assert.deepEqual(economyNumbers(f.world,[['d','truc_kiem'],['d','__proto__'],['c','truc_kiem']]),{truc_kiem:{atkBonus:0,attackTime:0.8}});
 });
 test('public book shop requires unlock and proximity, validates packages, grants real books',async()=>{
  const f=fixture();f.player.character.x=11*32+16;f.player.character.y=13*32+28;
@@ -78,4 +78,11 @@ test('talisman shop charges server catalog and rejects stock/price tampering and
  assert.equal((await f.send('talisman.buy',{id:'truc_kiem',n:1})).ok,false);
  f.player.character.save.stones=0;assert.equal((await f.send('talisman.buy',{id:'thanh_tam',n:1})).ok,false);
  f.player.character.x=1000;assert.equal((await f.send('talisman.buy',{id:'thanh_tam',n:1})).ok,false);
+});
+
+test('gear does not invent health bonuses and observed original item numbers are returned',()=>{
+ const world={data:{items:{ngoa_thach_de:{id:'ngoa_thach_de',slot:'giay',bpBonus:1},cloth:{id:'cloth',slot:'ao',bpBonus:2}},realms:[]}};
+ const result=economyNumbers(world,[['d','cloth'],['d','ngoa_thach_de']]);assert.equal(result.cloth.hpBonus,undefined);assert.equal(result.ngoa_thach_de.bpBonus,5);
+ const player={character:{save:{bag:{},bound:{},flags:{},food:{},equipment:{ao:'cloth',giay:'ngoa_thach_de'}}}};
+ assert.equal(getCharacterStats(world,player).hpMax,100);assert.equal(getCharacterStats(world,player).bpMax,57);
 });

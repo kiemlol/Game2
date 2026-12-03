@@ -5,7 +5,7 @@ import { getCharacterStats } from './economy.mjs';
 export const SKILL_RULES = Object.freeze({ power: 10, thunderCoefficient: 1.6, minimumCastGapMs: 150,
   maxTargets: 12, healFraction: 0.25, shieldFraction: 0.25, slowMultiplier: 0.5,
   dotCoefficient: 0.15, meditateHp: 5, meditateMp: 6, meditateSp: 4, meditateBp: 3,
-  meditateExp: 8, reviveWaitMs: 10000, reviveShieldMs: 3000, maxSpotRevives: 3 });
+  meditateExp: 8, reviveWaitMs: 1200, reviveShieldMs: 3000, maxSpotRevives: 3 });
 
 const own = (object, key) => Boolean(object && Object.hasOwn(object, key));
 const finite = (value, fallback = 0) => Number.isFinite(value) ? value : fallback;
@@ -363,11 +363,36 @@ function breakthroughRule(id) {
   return rules[id] || {};
 }
 
+// A death owns one persisted deadline. Legacy dead saves without a timestamp
+// are immediately eligible instead of restarting a fresh wait on every click.
+export function markSkillDowned(player, now = Date.now()) {
+  const c = player.character;
+  if (!c || c.hp > 0) return null;
+  c.downedAt = Number.isFinite(c.downedAt) ? c.downedAt : now;
+  c.reviveReadyAt = Number.isFinite(c.reviveReadyAt) ? c.reviveReadyAt : c.downedAt + SKILL_RULES.reviveWaitMs;
+  player.dirty = true;
+  return c.reviveReadyAt;
+}
+export function downedSkillPacket(player, now = Date.now()) {
+  const c = player.character;
+  if (!c || c.hp > 0) return null;
+  if (!Number.isFinite(c.reviveReadyAt)) {
+    c.reviveReadyAt = Number.isFinite(c.downedAt) ? c.downedAt + SKILL_RULES.reviveWaitMs : now;
+    if (!Number.isFinite(c.downedAt)) c.downedAt = c.reviveReadyAt - SKILL_RULES.reviveWaitMs;
+    player.dirty = true;
+  }
+  const used = Math.max(0, finite(c.save.flags?.independent_revives?.[c.mapId]));
+  return { op: 'down', left: Math.max(0, SKILL_RULES.maxSpotRevives - used), lostExp: 0,
+    readyAt: c.reviveReadyAt, waitMs: Math.max(0, c.reviveReadyAt - now) };
+}
+
 function ack(world, socket, packet, ok, why = '') { world.send(socket, { op: 'ack', rid: packet.rid, ok, why }); }
 async function changed(world, socket, player, reason) {
   player.dirty = true;
-  if (world.progressQuests) await world.progressQuests(player);
-  await world.save(player); world.sendState(socket, player, reason);
+  // Revival must not run reward grants: bag capacity or quest migration cannot
+  // prevent an otherwise eligible player from getting back up.
+  if (reason !== 'revive' && world.progressQuests) await world.progressQuests(player);
+  await world.save(player); world.sendState(socket, player, reason); player.lastFullStateAt = Date.now();
 }
 export async function handleSkillCommand(world, socket, player, packet) {
   const commands = ['skill.select', 'skill.biDong', 'meditate', 'breakthrough', 'revive', 'pref.thanhChieu'];
@@ -419,7 +444,8 @@ export async function handleSkillCommand(world, socket, player, packet) {
     world.broadcast(c.mapId, { op: 'act', id: player.account.id, k: 'ascend', x: c.x, y: c.y, r: next.id }, null, player.account.id);
   } else if (packet.cmd === 'revive') {
     if (c.hp > 0) { ack(world, socket, packet, false, 'Nhân vật chưa trọng thương.'); return true; }
-    if (now - finite(c.downedAt, now) < SKILL_RULES.reviveWaitMs) { ack(world, socket, packet, false, 'Hãy chờ hồi sinh.'); return true; }
+    const down = downedSkillPacket(player, now);
+    if (down.waitMs > 0) { world.send(socket, down); ack(world, socket, packet, false, 'Hãy chờ hồi sinh.'); return true; }
     if (!['home', 'spot'].includes(packet.mode)) { ack(world, socket, packet, false, 'Cách hồi sinh không hợp lệ.'); return true; }
     save.flags.independent_revives ||= {};
     if (packet.mode === 'spot') {
@@ -433,7 +459,7 @@ export async function handleSkillCommand(world, socket, player, packet) {
     }
     const maximum = caps(world, player); const fraction = packet.mode === 'spot' ? 0.35 : 0.6;
     c.hp = Math.max(1, Math.round(maximum.hp * fraction)); c.mp = Math.max(0, c.mp); c.bp = Math.round(maximum.bp * fraction);
-    delete c.downedAt; current.pending = null; current.effects = {}; current.invulnerableUntil = now + SKILL_RULES.reviveShieldMs; current.meditating = false;
+    delete c.downedAt; delete c.reviveReadyAt; current.pending = null; current.effects = {}; current.invulnerableUntil = now + SKILL_RULES.reviveShieldMs; current.meditating = false;
     world.send(socket, { op: 'revived', x: c.x, y: c.y, hp: c.hp, mp: c.mp, bp: c.bp, ep: player.epoch });
     world.broadcast(c.mapId, { op: 'act', id: player.account.id, k: 'revive', x: c.x, y: c.y }, null, player.account.id);
   } else if (packet.cmd === 'pref.thanhChieu') {
@@ -493,7 +519,14 @@ export async function tickSkills(world, player, now = Date.now()) {
   }
   if (now >= (current.statusNext || 0)) { sendStatus(world, socket, player, now); current.statusNext = now + 250; }
   current.lastHp = c.hp;
-  if (elapsed > 0 && current.meditating) world.sendState(socket, player, 'meditate');
+  if (elapsed > 0 && current.meditating) {
+    // Full state reloads Quest, inventory/HUD and localStorage in the client.
+    // Keep vitals responsive at the simulation rate; persistently changing EXP
+    // needs a full progress snapshot at most once per second.
+    if (now - finite(player.lastFullStateAt) >= 1000) {
+      world.sendState(socket, player, 'meditate'); player.lastFullStateAt = now;
+    } else world.sendVitals?.(socket, player);
+  }
 }
 function numeric(value) {
   if (typeof value === 'number' && Number.isFinite(value)) return value;

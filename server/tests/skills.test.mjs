@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { handleSkillPacket, handleSkillCommand, tickSkills, absorbSkillDamage, skillMobControl, skillNumbers, modifyIncomingSkillDamage, modifyOutgoingSkillDamage, passiveMovementMultiplier, PASSIVE_RULES } from '../skills.mjs';
+import { handleSkillPacket, handleSkillCommand, tickSkills, absorbSkillDamage, skillMobControl, skillNumbers, markSkillDowned, downedSkillPacket, modifyIncomingSkillDamage, modifyOutgoingSkillDamage, passiveMovementMultiplier, PASSIVE_RULES } from '../skills.mjs';
 const data = JSON.parse(await readFile(new URL('../data-snapshot.json', import.meta.url), 'utf8'));
 function fixture() {
   const sent = [], damaged = [];
@@ -81,7 +81,7 @@ test('breakthrough requires exact source items and quest gates and preserves clo
 
 test('home and spot revival enforce waiting, limits and invulnerability',async()=>{
   const f=fixture();f.character.hp=0;f.character.downedAt=Date.now();await command(f,'revive',{mode:'spot'});assert.equal(lastAck(f).ok,false);
-  f.character.downedAt-=11000;await command(f,'revive',{mode:'spot'});assert.equal(lastAck(f).ok,true);assert.equal(f.character.hp,35);assert.equal(absorbSkillDamage(f.player,10),0);
+  f.character.downedAt-=11000;f.character.reviveReadyAt-=11000;await command(f,'revive',{mode:'spot'});assert.equal(lastAck(f).ok,true);assert.equal(f.character.hp,35);assert.equal(absorbSkillDamage(f.player,10),0);
   f.character.hp=0;f.character.downedAt=Date.now()-11000;await command(f,'revive',{mode:'home'});assert.equal(f.character.mapId,'tan_vien');assert.equal(f.character.hp,60);assert(f.sent.some(p=>p.op==='revived'));
 });
 
@@ -152,4 +152,32 @@ test('Bang Tam shortens control once, fire passive extends burn and Tinh Tam dis
   await cast(fire,'hoa_cau');assert.equal(fire.character.mp,89);assert.equal(fire.character.sp,24);
   const castAt=Date.now();await tickSkills(fire.world,fire.player,castAt+600);
   assert(fire.mob.skillEffects.burn.until>=castAt+3500);assert.equal(fire.character.sp,21);
+});
+
+
+test('death deadline is stable and missing legacy timestamps cannot permanently block revive',async()=>{
+ const f=fixture();f.character.hp=0;const now=Date.now();markSkillDowned(f.player,now);
+ assert.equal(downedSkillPacket(f.player,now).waitMs,1200);assert.equal(downedSkillPacket(f.player,now).left,3);
+ markSkillDowned(f.player,now+500);assert.equal(f.character.reviveReadyAt,now+1200);
+ f.character.reviveReadyAt=now-1;await command(f,'revive',{mode:'spot'});assert.equal(lastAck(f).ok,true);assert.equal(f.character.reviveReadyAt,undefined);
+ const legacy=fixture();legacy.character.hp=0;await command(legacy,'revive',{mode:'home'});assert.equal(lastAck(legacy).ok,true);
+});
+
+test('meditation keeps 100ms vitals while full quest/save state is limited to 1Hz and commands stay immediate',async()=>{
+ const f=fixture();f.character.save.realm='luyen_khi_1';f.character.save.stage=5;
+ Object.assign(f.character,{hp:40,mp:40,sp:5,bp:10});
+ f.world.sendVitals=(socket,p)=>f.sent.push({op:'you',hp:p.character.hp,mp:p.character.mp,sp:p.character.sp,bp:p.character.bp});
+ await command(f,'meditate',{on:1});const start=f.player.lastFullStateAt;
+ f.player.skillState.lastTick=start;f.player.skillState.lastHp=40;
+ f.sent.length=0;
+ for(let i=1;i<=10;i++)await tickSkills(f.world,f.player,start+i*100);
+ const full=f.sent.filter(p=>p.op==='state');const vitals=f.sent.filter(p=>p.op==='you');
+ assert.equal(full.length,1);assert.equal(vitals.length,9);
+ assert(vitals.at(-1).hp>vitals[0].hp);assert(vitals.at(-1).mp>vitals[0].mp);
+ assert.equal(full[0].reason,'meditate');assert(full[0].save.exp>0);
+ // A real quest/inventory-affecting command still emits an immediate full state.
+ ownBook(f,'hoa_cau');f.character.save.flags.quest_sync_test=true;
+ await command(f,'skill.select',{skillId:'hoa_cau'});
+ assert.equal(f.sent.filter(p=>p.op==='state').length,2);
+ assert.equal(f.sent.findLast(p=>p.op==='state').save.flags.quest_sync_test,true);
 });

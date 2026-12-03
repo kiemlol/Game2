@@ -32,22 +32,35 @@ vm.runInContext(source, context, { timeout: 15000, filename: String(bundlePath) 
 const ns = sandbox.__snapshotNamespace;
 if (!ns) throw Error('Namespace extraction failed');
 
-let grantMode='strict', deferredGrants=[];
+let grantMode='strict', deferredGrants=[], boundGrant=false;
 const nativeAdd=ns.Inventory.add;
+const nativeAddBound=ns.Inventory.addBound;
+ns.Inventory.addBound=function(...args){const previous=boundGrant;boundGrant=true;try{return nativeAddBound.apply(ns.Inventory,args);}finally{boundGrant=previous;}};
 ns.Inventory.add=function(id,count=1){
  id=ns.Inventory.MA_MON_DOI?.[id]||id;
  const old=ns.Inventory.count(id);
  const valid=Object.hasOwn(ns.ITEMS,id)&&Number.isSafeInteger(count)&&count>0;
  const fits=valid&&ns.Inventory.canFit(id)&&old+count<=ns.Inventory.MAX_STACK;
- if(!fits){if(grantMode==='drop'&&valid){deferredGrants.push([id,count]);return old;}throw Error('Túi đã đầy hoặc vật phẩm vượt giới hạn cộng dồn');}
+ if(!fits){if(grantMode==='drop'&&valid){deferredGrants.push([id,count,boundGrant]);return old;}throw Error('Túi đã đầy hoặc vật phẩm vượt giới hạn cộng dồn');}
  return nativeAdd.call(ns.Inventory,id,count);
 };
 const clone=v=>JSON.parse(JSON.stringify(v));
 const need=(condition,message='Chưa đủ điều kiện')=>{if(!condition)throw Error(message);};
-function run(player,action,mode="strict"){
+function run(world,player,action,mode="strict"){
  grantMode=mode;deferredGrants=[];
  const original=clone(player.character.save),q=ns.Quest;
+ // The public milestone algorithm deliberately leaves its RNG callback null in
+ // the browser. Supply it on this server so eligible advances award their gear.
+ // Production server weights are unavailable: this is an explicit uniform draw
+ // through the public pool algorithm, not a claim of recovered hidden weights.
+ q.bocQuaCui=()=>{
+  const value=typeof world.random==='function'?world.random():crypto.randomInt(0x100000000)/0x100000000;
+  need(Number.isFinite(value)&&value>=0&&value<1,'Bộ sinh quà nhiệm vụ không hợp lệ');return value;
+ };
  storage.clear();ns.SceneWorld.player=null;ns.Gateway.sect=null;ns.Gateway.party=null;
+ const appearance=player.character.appearance;
+ ns.Progress.gender=appearance?.gender==='female'?'female':'male';
+ if(appearance)localStorage.setItem(ns.CONFIG.STORAGE_KEY,JSON.stringify(appearance));
  localStorage.setItem(ns.CONFIG.PROGRESS_KEY,JSON.stringify(original));
  sandbox.__questAction=()=>{
   q.load();
@@ -56,24 +69,45 @@ function run(player,action,mode="strict"){
   const value=action(ns);need(!value||typeof value.then!=='function','Asynchronous client rule rejected');
   q.save();
   const save=JSON.parse(localStorage.getItem(ns.CONFIG.PROGRESS_KEY));
-  player.character.save={...original,...save,flags:{...original.flags,...save.flags}};
-  if(deferredGrants.length){const pending=player.character.save.flags.independent_pending_rewards ||= {};for(const[id,count]of deferredGrants)pending[id]=Math.min(1000000,(pending[id]||0)+count);}
+  // Quest.load hydrates every flag, and Quest.save serializes that complete map.
+  // Merging the old map here would resurrect flags deliberately removed by rules.
+  player.character.save={...original,...save};
+  if(deferredGrants.length){const flags=player.character.save.flags,pending=flags.independent_pending_rewards ||= {},bound=flags.independent_pending_bound_rewards ||= {};for(const[id,count,isBound]of deferredGrants){pending[id]=Math.min(1000000,(pending[id]||0)+count);if(isBound)bound[id]=Math.min(pending[id],(bound[id]||0)+count);}}
   return value;
  };
- try{return vm.runInContext('__questAction()',context,{timeout:1500});}finally{delete sandbox.__questAction;grantMode="strict";deferredGrants=[];}
+ try{return vm.runInContext('__questAction()',context,{timeout:1500});}finally{delete sandbox.__questAction;q.bocQuaCui=null;grantMode="strict";deferredGrants=[];}
 }
 function mapData(world,player){return world.data.maps[player.character.mapId]||{};}
 function props(world,player){const m=mapData(world,player);return [...(m.props||[]),...(m.interactables||[])];}
 function near(world,player,id){const p=props(world,player).find(p=>p.id===id);if(!p)return false;const c=player.character;return Math.hypot(c.x-(p.tx*32+16),c.y-(p.ty*32+28))<=Math.min(112,(p.r||48)+48);}
 function at(world,player,ids){need(ids.some(id=>near(world,player,id)),'Hãy đến gần nhân vật hoặc tài nguyên');}
 function advance(q){for(let i=0;i<20&&q.isActive()&&q.autoAdvances()&&q.stageComplete();i++){if(!q.advance())break;}}
-export function progressQuests(world,player){tickQuest(world,player);run(player,n=>advance(n.Quest));}
-export function recordEconomyAction(world,player,action,details={}){run(player,n=>{if(action==='food.eat')n.Quest.markAteFood(details.itemId);if(action==='item.equip')n.Quest.markEquipmentTutorial(details.itemId);if(action==='bitich.gacha')n.Quest.recordBiTichGachaNew((details.draws||[]).some(d=>!d.dup));advance(n.Quest);});}
+export function progressQuests(world,player){tickQuest(world,player);run(world,player,n=>advance(n.Quest));}
+// Repair only missing milestone bits in saves produced by this independent
+// server before its public quest-gift RNG hook was enabled. Currency and quest
+// stage rewards are not replayed. The native method owns eligibility and bits.
+export function reconcileQuestRewards(world,player){
+ const before=JSON.stringify(player.character.save);
+ const completed=Math.max(0,Math.min(Math.floor(player.character.save.stage)-1,ns.Quest.QUA_CUI_DUOI_STAGE-1));
+ const autoAdvances=ns.Quest.autoAdvances;
+ // Loading a save normally advances ready tutorial stages. This repair must
+ // grant only stages already recorded as completed, without advancing or money.
+ ns.Quest.autoAdvances=()=>false;
+ try{run(world,player,n=>{
+  const q=n.Quest,I=n.Inventory,owns=I.owns;
+  // Deferred gifts already belong to this player, although a full bag prevents
+  // receiving them yet. Reserve them during draws to avoid promising duplicates.
+  I.owns=function(id){return owns.call(I,id)||(q.flags.independent_pending_rewards?.[id]||0)>0||deferredGrants.some(([key,count])=>key===id&&count>0);};
+  try{for(let stage=1;stage<=completed;stage++)q.traoQuaCui(stage);}finally{I.owns=owns;}
+ },"drop");}finally{ns.Quest.autoAdvances=autoAdvances;}
+ const changed=before!==JSON.stringify(player.character.save);if(changed)player.dirty=true;return changed;
+}
+export function recordEconomyAction(world,player,action,details={}){run(world,player,n=>{if(action==='food.eat')n.Quest.markAteFood(details.itemId);if(action==='item.equip')n.Quest.markEquipmentTutorial(details.itemId);if(action==='bitich.gacha')n.Quest.recordBiTichGachaNew((details.draws||[]).some(d=>!d.dup));advance(n.Quest);});}
 export function recordQuestKill(world,player,mob){
  const s=player.character.save,type=mob.t||mob.type;
  // Main world currently counts every kill; tutorial counters only count its forest enemies.
  s.kills=Math.max(0,(s.kills||0)-1);
- run(player,n=>{const q=n.Quest;if(player.character.mapId==='thanh_truc_lam'&&['sau_truc','son_chuot'].includes(type))q.addKill(n.ENEMY_DEFS[type]);
+ run(world,player,n=>{const q=n.Quest;if(player.character.mapId==='thanh_truc_lam'&&['sau_truc','son_chuot'].includes(type))q.addKill(n.ENEMY_DEFS[type]);
  if(type==='duoc_linh_thu'&&player.character.mapId==='vuon_ca_nhan'){n.Inventory.add('linh_thuy',1);q.markLinhThuy();}
  q.recordXichLongKill({type});q.ghiHaMaBao({type});
  // Original Loot.rollKill identifies these species; masked rates are an explicit
@@ -88,7 +122,7 @@ export function recordQuestKill(world,player,mob){
  
  advance(q);},"drop");
 }
-const commands=new Set(['talk','quest.turnIn','quest.bachKhoaAnswer','gather','resource.harvest','brew','seed.start','seed.collect','seed.complete','seed.escortComplete','seed.cancel','seed.buyPack','cave.start','cave.chest','bitich.point','bitich.equipTask','bitich.start','bitich.finish','quest.binhKhi','farm.sow','farm.water','farm.harvest']);
+const commands=new Set(['talk','quest.turnIn','quest.bachKhoaAnswer','gather','resource.harvest','lake.scoop','brew','seed.start','seed.collect','seed.complete','seed.escortComplete','seed.cancel','seed.buyPack','cave.start','cave.chest','bitich.point','bitich.equipTask','bitich.start','bitich.finish','quest.binhKhi','farm.sow','farm.water','farm.harvest']);
 const talkNpcs={doc_bia_da:['bia_da'],hoi_dao_dong:['su_phu'],nhan_viec_ly_thanh:['ly_thanh'],bai_kien_dai_phu:['dai_phu'],nhan_phuong_dan:['dai_phu']};
 const turnNpcs={6:'ly_thanh',13:'dai_phu',15:'tang_kinh_lao_nhan',16:'dai_phu',23:'tho_ren',27:'tong_mon_quan_su',28:'tong_mon_quan_su',29:'tong_mon_quan_su',36:'tong_mon_quan_su'};
 export async function handleQuest(world,socket,player,p){
@@ -96,7 +130,7 @@ export async function handleQuest(world,socket,player,p){
  const before=clone(player.character);let extra={};
  try{
  need(player.character.hp>0,'Nhân vật đã gục');
- run(player,n=>{
+ run(world,player,n=>{
  const q=n.Quest,I=n.Inventory,S=n.Progress;let result;
  switch(p.cmd){
  case 'talk':{
@@ -106,30 +140,51 @@ export async function handleQuest(world,socket,player,p){
  }
  case 'quest.turnIn':{
   need(!q.autoAdvances()&&q.stageComplete());at(world,player,[turnNpcs[q.stage]]);
-  const r=q.STAGE_REWARD[q.stage];if(r&&!q.flags[r.flag]){for(const [id,count]of r.cost||[])need(I.count(id)>=count);for(const [id,count]of r.cost||[])I.remove(id,count);if(r.chon){const chosen=r.chon.find(([id,count])=>I.count(id)>=count);need(chosen);I.remove(...chosen);}for(const[id,count]of q.rewardItems(q.stage))I.add(id,count);q.setFlag(r.flag);}need(q.advance());break;
+  const r=q.STAGE_REWARD[q.stage];if(r&&!q.flags[r.flag]){const costs=q.chiPhiNop();need(costs);for(const [id,count]of costs)need(I.count(id)>=count);for(const [id,count]of costs)I.remove(id,count);for(const[id,count]of q.rewardItems(q.stage))I.add(id,count);q.setFlag(r.flag);}need(q.advance());break;
  }
  case 'quest.bachKhoaAnswer':{at(world,player,['su_phu']);need(q.stage===q.BACH_KHOA_STAGE);const bank=quizBank[q.bachKhoaProgress()]||[];need(bank.some(v=>v.question===p.question&&v.answer===p.answer),'Câu trả lời không hợp lệ');need(q.recordBachKhoaAnswer(true));break;}
+ case 'lake.scoop':{
+  need(q.stage>=8,'Chưa mở Vườn Cá Nhân');at(world,player,['ho_bich_thuy']);
+  // The original pond action grants permanent irrigation, not a water item.
+  n.Farm.unlockWaterAccess();break;
+ }
  case 'gather':case 'resource.harvest':{
   const prop=props(world,player).find(x=>x.id===p.propId);need(prop);at(world,player,[prop.id]);
   if(p.cmd==='gather'){
-   need(!S.harvested[prop.id],'Đã thu nhặt');
-   if(prop.type==='herb'){need(q.stage===2&&I.count('tay_ue_thao')<q.NEED_HERB);I.add('tay_ue_thao',1);}
-   else if(prop.type==='clue_prop'){need(q.stage===6&&q.CLUE_IDS.includes(prop.id));}
+   const regrows=['herb','bamboo_shoot_prop'].includes(prop.type);
+   const timers=q.flags.independent_resources||(q.flags.independent_resources={});const now=Date.now();
+   if(regrows&&timers[prop.id]>now){const error=Error('Tài nguyên đang hồi phục');error.retryAfter=Math.ceil((timers[prop.id]-now)/1000);throw error;}
+   if(!regrows)need(!S.harvested[prop.id],'Đã thu nhặt');
+   if(prop.type==='herb'){need(q.stage>=2&&I.count('tay_ue_thao')<q.NEED_HERB);I.add('tay_ue_thao',1);}
+   else if(prop.type==='bamboo_shoot_prop')I.add('mang_truc',1);
+   else if(prop.type==='clue_prop'){need(q.stage===6&&q.CLUE_IDS.includes(prop.id)&&q.clueCount()<q.NEED_CLUES);}
    else if(prop.type==='bi_tich_prop'){need(q.biTichActive()&&!I.has(q.MANH_THUONG));I.add(q.MANH_THUONG,1);}
-   else if(prop.type==='spring'){need(I.count('linh_tuyen_thuy')<10);I.add('linh_tuyen_thuy',1);n.Farm.unlockWaterAccess();q.setFlag('da_muc_nuoc');}
    else throw Error('Tài nguyên chưa được hỗ trợ');
+   if(regrows){timers[prop.id]=now+90000;extra.regrowAfter=90;}
    S.markHarvested(prop.id);
   }else{
    const items={ling_chi_prop:'nam_linh_chi',bamboo_shoot_prop:'mang_truc',doc_dang_prop:'doc_dang_doc_dich',phong_linh_thao:'phong_linh_thao',mach_han_tinh:'han_tinh_thach',mach_tu_tinh:'tu_tinh_thach',mach_luc_tinh:'luc_tinh_thach',phong_tinh_mach:'phong_tinh_thach'};
-   const id=items[prop.type];need(id);const timers=q.flags.independent_resources||(q.flags.independent_resources={});const now=Date.now();need(!(timers[prop.id]>now),'Tài nguyên đang hồi phục');if(id==='nam_linh_chi')need(q.pickLinhChi());else I.add(id,1);const seconds=({mach_han_tinh:1200,mach_tu_tinh:1200,mach_luc_tinh:3600,ling_chi_prop:10})[prop.type]||20;timers[prop.id]=now+seconds*1000;extra.regrowAfter=seconds;
+   const id=items[prop.type];need(id);const timers=q.flags.independent_resources||(q.flags.independent_resources={});const now=Date.now();
+   if(timers[prop.id]>now){const error=Error('Tài nguyên đang hồi phục');error.retryAfter=Math.ceil((timers[prop.id]-now)/1000);throw error;}
+   if(id==='nam_linh_chi')need(q.pickLinhChi());else I.add(id,1);
+   const interval=({mach_han_tinh:[300,1200],mach_tu_tinh:[300,1200],mach_luc_tinh:[1800,3600],ling_chi_prop:[10,10],bamboo_shoot_prop:[90,90]})[prop.type]||[20,20];
+   const seconds=interval[0]+Math.random()*(interval[1]-interval[0]);timers[prop.id]=now+seconds*1000;extra.regrowAfter=seconds;
+   if(id==='nam_linh_chi')extra.du=q.linhChiDu();
   }break;
  }
  case 'brew':{
-  at(world,player,['dan_lo','dan_lo_vuon']);const recipe=q.brewRecipe(p.recipeId);need(recipe&&q.hasRecipe(recipe.recipe),'Thiếu nguyên liệu hoặc đan phương');const bound=q.payBrew(recipe);const success=!recipe.tiLe||Math.random()<recipe.tiLe;if(success){if(bound&&I.addBound)I.addBound(recipe.ketQua||recipe.id,1);else I.add(recipe.ketQua||recipe.id,1);}if(recipe.id==='tu_khi_dan')q.setFlag('luyen_tu_khi_dan');extra.success=success;break;
+  at(world,player,props(world,player).filter(prop=>prop.type==='cauldron').map(prop=>prop.id));const recipe=q.brewRecipe(p.recipeId);need(recipe&&q.hasRecipe(recipe.recipe),'Thiếu nguyên liệu hoặc đan phương');const bound=q.payBrew(recipe);const success=!recipe.tiLe||Math.random()<recipe.tiLe;if(success){if(bound&&I.addBound)I.addBound(recipe.ketQua||recipe.id,1);else I.add(recipe.ketQua||recipe.id,1);}if(recipe.id==='tu_khi_dan')q.setFlag('luyen_tu_khi_dan');extra.success=success;break;
  }
  case 'seed.start':at(world,player,['dai_phu']);need(q.startSeedQuest(p.taskId));if(q.seedTaskInfo().kind==='escort'){const c=player.character;q.flags.independent_escort={task:p.taskId,startedAt:Date.now(),lastAt:Date.now(),lastMap:c.mapId,lastX:c.x,lastY:c.y,phase:0,distance:0};}break;
  case 'seed.cancel':at(world,player,['dai_phu']);need(q.hasActiveSeedQuest());q.cancelSeedQuest();delete q.flags.independent_escort;break;
- case 'seed.collect':at(world,player,[p.propId]);need(q.collectSeedMaterial(q.seedQuest.task,p.propId));break;
+ case 'seed.collect':{
+  const task=q.seedTaskInfo();need(task&&task.propIds?.includes(p.propId));
+  const material=props(world,player).find(prop=>prop.id===p.propId&&prop.seedTask===task.id);
+  // Dược Mộc's canh_kho_1..5 are fallen branches generated by the original
+  // chopping animation, not permanent map props. Validate their parent tree.
+  const anchors=material?[material.id]:props(world,player).filter(prop=>prop.chopTask===task.id).map(prop=>prop.id);
+  at(world,player,anchors);need(q.collectSeedMaterial(task.id,p.propId));break;
+ }
  case 'seed.complete':at(world,player,['dai_phu']);need(q.seedTaskInfo()?.kind!=='escort');need(q.completeSeedQuest());break;
  case 'seed.escortComplete':{at(world,player,['su_phu']);need(q.seedTaskInfo()?.kind==='escort');const route=q.flags.independent_escort;need(route&&route.task===q.seedQuest.task&&route.phase===2&&route.distance>=320&&Date.now()-route.startedAt>=20000,'Hãy dẫn người qua Rừng Trúc về làng');need(q.completeEscortSeedQuest());delete q.flags.independent_escort;break;}
  case 'seed.buyPack':at(world,player,['dai_phu']);need(q.buySeedPack(p.packId));break;
@@ -141,13 +196,13 @@ export async function handleQuest(world,socket,player,p){
  case 'bitich.finish':at(world,player,['tang_kinh_lao_nhan']);need(q.isBiTichChoice(p.choiceId));need(q.finishBiTichQuest(p.choiceId));break;
  case 'quest.binhKhi':at(world,player,['dai_phu']);need(q.BINH_KHI_CHOICES.includes(p.itemId));need(q.canChonBinhKhi());need(q.chonBinhKhi(p.itemId));break;
  case 'farm.sow':case 'farm.water':case 'farm.harvest':{
-  need(player.character.mapId==='vuon_ca_nhan');at(world,player,[p.plot]);const method=p.cmd.split('.')[1];if(method==='water'){need(n.Farm.hasWaterAccess()||I.has('linh_tuyen_thuy'),'Cần múc nước');if(!n.Farm.hasWaterAccess())I.remove('linh_tuyen_thuy',1);}result=n.Farm[method](p.plot,p.seed);need(result);break;
+  need(player.character.mapId==='vuon_ca_nhan');at(world,player,[p.plot]);const method=p.cmd.split('.')[1];if(method==='sow')need(q.stage>=8,'Chưa mở Vườn Cá Nhân');if(method==='water'){need(n.Farm.hasWaterAccess()||I.has('linh_tuyen_thuy'),'Cần múc nước');if(!n.Farm.hasWaterAccess())I.remove('linh_tuyen_thuy',1);}result=n.Farm[method](p.plot,p.seed);need(result);break;
  }
  }
  advance(q);
  });
  await world.save(player);world.sendState(socket,player,'quest');world.send(socket,{op:'ack',rid:p.rid,ok:true,...extra});
- }catch(error){player.character=before;world.send(socket,{op:'ack',rid:p.rid,ok:false,why:error.message});}
+ }catch(error){player.character=before;world.send(socket,{op:'ack',rid:p.rid,ok:false,why:error.message,...(Number.isFinite(error.retryAfter)?{retryAfter:error.retryAfter}:{})});}
  return true;
 }
 // Static export for authoritative mob spawning: the original TileMap compiler expands symbolic map entries.
@@ -163,7 +218,10 @@ export function tickQuest(world,player,now=Date.now()){
   if(!Object.hasOwn(world.data.items,id)||!Number.isSafeInteger(count)||count<=0){delete pending[id];continue;}
   const used=Object.entries(s.bag).filter(([key,n])=>world.data.items[key]&&n>0).length;
   if(!s.bag[id]&&used>=cap)continue;const take=Math.min(count,9999-(s.bag[id]||0));if(take<=0)continue;
-  s.bag[id]=(s.bag[id]||0)+take;pending[id]-=take;if(!pending[id])delete pending[id];player.dirty=true;
+  s.bag[id]=(s.bag[id]||0)+take;
+  const boundPending=s.flags.independent_pending_bound_rewards,bind=Math.min(take,boundPending?.[id]||0);
+  if(bind){s.bound ||= {};s.bound[id]=(s.bound[id]||0)+bind;boundPending[id]-=bind;if(!boundPending[id])delete boundPending[id];}
+  pending[id]-=take;if(!pending[id])delete pending[id];player.dirty=true;
  }}
  if(!r||!s.seedQuest?.active||s.seedQuest.task!==r.task||c.hp<=0)return;
  const elapsed=Math.max(0,Math.min(5000,now-r.lastAt));

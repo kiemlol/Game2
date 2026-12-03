@@ -130,14 +130,23 @@ export class AuthStore {
   }
 
   async saveCharacter(userId, character) {
-    const snapshot = structuredClone(character);
-    return this.transaction(draft => {
-      if (!draft.accounts[userId]) throw new ApiError(401, 'Phiên đã hết hạn.', 'bad_token');
-      const name = snapshot.appearance?.name?.toLocaleLowerCase();
-      if (Object.entries(draft.characters).some(([id, item]) => id !== userId && item.appearance?.name?.toLocaleLowerCase() === name)) {
-        throw new ApiError(409, 'Đạo hiệu đã tồn tại.', 'name_taken');
+    return this.saveCharacters([{userId,character}]);
+  }
+
+  async saveCharacters(entries) {
+    const snapshots=entries.map(({userId,character})=>({userId,character:structuredClone(character)}));
+    return this.transaction(draft=>{
+      for(const {userId,character} of snapshots) {
+        if(!draft.accounts[userId])throw new ApiError(401,'Phiên đã hết hạn.','bad_token');
+        draft.characters[userId]=character;
       }
-      draft.characters[userId] = snapshot;
+      const names=new Set();
+      for(const character of Object.values(draft.characters)) {
+        const name=character.appearance?.name?.toLocaleLowerCase();
+        if(!name)continue;
+        if(names.has(name))throw new ApiError(409,'Đạo hiệu đã tồn tại.','name_taken');
+        names.add(name);
+      }
     });
   }
 }

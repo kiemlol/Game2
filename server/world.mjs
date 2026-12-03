@@ -8,9 +8,9 @@ import mapSpawns from './map-spawns.json' with { type: 'json' };
 import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { ApiError } from './auth-store.mjs';
-import {handleQuest,progressQuests,recordQuestKill,recordEconomyAction,tickQuest} from './quests.mjs';
+import {handleQuest,progressQuests,recordQuestKill,recordEconomyAction,tickQuest,reconcileQuestRewards} from './quests.mjs';
 import { tickCombat } from './combat.mjs';
-import {handleSkillPacket,handleSkillCommand,tickSkills,skillNumbers,skillMobControl,modifyIncomingSkillDamage,modifyOutgoingSkillDamage,passiveMovementMultiplier} from './skills.mjs';
+import {handleSkillPacket,handleSkillCommand,tickSkills,skillNumbers,skillMobControl,modifyIncomingSkillDamage,modifyOutgoingSkillDamage,passiveMovementMultiplier,downedSkillPacket} from './skills.mjs';
 import {handleEvent,bootstrapEvent,tickEvent,damageArenaOpponent,recordEventParticipation} from './events.mjs';
 import { handleEconomy, economyNumbers, getCharacterStats, tickEconomy } from './economy.mjs';
 
@@ -131,14 +131,28 @@ export class GameWorld {
       appearance: character?.appearance, snap: 1, ep: 0, features: {formation:1} });
     this.send(socket, { op: 'so', v: 'independent-gameplay-v2', d: {}, c: {}, b: {} });
     if (character) {
+      let repaired=reconcileQuestRewards(this,player);
+      const caps=getCharacterStats(this,player);
+      for(const key of ['hp','mp','sp','bp'])if(Number.isFinite(player.character[key])) {
+        const value=Math.max(0,Math.min(player.character[key],caps[key+'Max']));
+        if(value!==player.character[key]){player.character[key]=value;repaired=true;}
+      }
+      if(repaired)await this.save(player);
       this.sendState(socket, player);
       this.sendMap(socket, player);
       await bootstrapEvent(this,socket,player);
+      const down=downedSkillPacket(player);
+      if(down){this.send(socket,down);if(player.dirty)await this.save(player);}
     }
   }
 
   sendState(socket, player, reason = 'server') {
+    player.lastFullStateAt=Date.now();
     this.send(socket, { op: 'state', save: player.character.save, reason });
+    this.sendVitals(socket,player);
+  }
+
+  sendVitals(socket,player) {
     this.send(socket, { op: 'you', seq: player.sequence || 0, ep: player.epoch,
       ...this.position(player), fix: false });
   }
@@ -375,12 +389,17 @@ export class GameWorld {
       for (const map of this.maps.values()) for (const mob of map.mobs.values()) {
         if (mob.d && now >= mob.respawnAt) { mob.d = false; mob.hp = mob.hm; mob.skillEffects={}; if(Number.isFinite(mob.spawnX)){mob.x=mob.spawnX;mob.y=mob.spawnY;} }
       }
+      const dirtyPlayers=[];
       for (const [socket, player] of this.players) {
         if (!player.character || socket.readyState !== 1) continue;
         const map = this.mapState(player.character.mapId,player);
         this.send(socket, { op: 'snap', t: now, p: [...this.players.entries()]
           .filter(([other, value]) => other !== socket && value.character?.mapId === player.character.mapId && (!['personal','match'].includes(this.data.maps[player.character.mapId]?.scope) || value.account.id === player.account.id)).map(([, value]) => this.position(value)), e: [...map.mobs.values()].filter(m=>(m.requireStage||0)<=player.character.save.stage) });
-        if (player.dirty && now - this.lastSave >= RULES.saveIntervalMs) await this.save(player);
+        if (player.dirty && now - this.lastSave >= RULES.saveIntervalMs) dirtyPlayers.push(player);
+      }
+      if(dirtyPlayers.length) {
+        await this.store.saveCharacters(dirtyPlayers.map(player=>({userId:player.account.id,character:player.character})));
+        for(const player of dirtyPlayers)player.dirty=false;
       }
       if (now - this.lastSave >= RULES.saveIntervalMs) this.lastSave = now;
     } finally { this.ticking = false; }

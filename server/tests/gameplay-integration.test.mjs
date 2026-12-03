@@ -72,7 +72,7 @@ test('real protocol28 economy commands, So hydration and saved character survive
     const soAfter=client.received.length;
     client.send({op:'so',x:[['d','truc_kiem'],['d','does_not_exist']]});
     const numbers=await client.wait('so',p=>p.d?.truc_kiem,soAfter);
-    assert.equal(numbers.d.truc_kiem.atkBonus,4);assert.equal(numbers.d.does_not_exist,undefined);
+    assert.equal(numbers.d.truc_kiem.atkBonus,0);assert.equal(numbers.d.does_not_exist,undefined);
     Object.assign(player.character,{x:368,y:444});player.character.save.flags.bi_tich_hoan_thanh=true;
     const draw=await client.cmd('bitich.gacha',{poolId:'so_cap',n:1,cost:0});
     assert.equal(draw.ok,true);assert.equal(draw.free,true);assert.ok(app.world.data.items[draw.draws[0].id]);
